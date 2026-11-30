@@ -55,6 +55,8 @@
 #                                                   per upstream bus (TTL 15s)
 #   pex_switch_temp_max     °C           host     hottest of all switches; absent
 #                                                   if any switch failed to read
+#   pex_switch_count        count        host     switches detected (no TTL);
+#                                                   absent = no switch board
 #   host_stat               0/1 bool     gadget   host online (1=online)
 #   host_ttl                ms epoch     host     TTL key; expires in 5s
 # ===============================================================================

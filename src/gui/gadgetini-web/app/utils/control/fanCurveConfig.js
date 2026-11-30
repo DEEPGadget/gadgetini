@@ -50,7 +50,11 @@ export async function applyCurveSources(incoming) {
   }, {});
 
   const updatedSources = incoming.map((src) => {
-    const existing = currentSources[src.key];
+    // A full definition (with redis_key) is accepted for a key the config lacks:
+    // that is the Reset path, adding a standard source (e.g. pcie_switch) to an older
+    // pcb_config.yaml. Operator edits send only the four tunables, so they still
+    // cannot invent sources.
+    const existing = currentSources[src.key] || (typeof src.redis_key === "string" ? src : null);
     if (!existing) {
       throw new Error(`unknown source key: ${src.key}`);
     }

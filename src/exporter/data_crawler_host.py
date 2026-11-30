@@ -574,7 +574,7 @@ def read_pex_switch_temps(sg_dev: str):
 
 def get_pex_switch_telemetry():
     """
-    Returns ({upstream_bus: hottest_sensor_c}, overall_max_c).
+    Returns ({upstream_bus: hottest_sensor_c}, overall_max_c, detected_switch_count).
     overall_max_c is None unless EVERY detected switch was read — the fan curve treats
     a missing pex_switch_temp_max as "unknown -> fans to max", so a switch that stops
     answering must not be hidden behind the others' max.
@@ -586,8 +586,8 @@ def get_pex_switch_telemetry():
         if temps:
             per_switch[bus] = max(temps)
     if switches and len(per_switch) == len(switches):
-        return per_switch, max(per_switch.values())
-    return per_switch, None
+        return per_switch, max(per_switch.values()), len(switches)
+    return per_switch, None, len(switches)
 
 
 def get_nvme_temps_from_text(text: str) -> dict:
@@ -712,8 +712,14 @@ def write_metrics_once():
 
     # PCIe switch (Broadcom PEX89000) temps — hottest sensor per switch + overall max.
     # On a partial read the max key is deleted, not left to expire, so the fan curve
-    # reacts on its next cycle.
-    pex_per_switch, pex_max = get_pex_switch_telemetry()
+    # reacts on its next cycle. pex_switch_count is the board-presence flag the fan
+    # curve gates on: no TTL (a stopped host must still read as "board present, no
+    # data" -> fans max), deleted only when no switch is detected at all.
+    pex_per_switch, pex_max, pex_count = get_pex_switch_telemetry()
+    if pex_count > 0:
+        pipe.set("pex_switch_count", str(pex_count))
+    else:
+        pipe.delete("pex_switch_count")
     for bus, temp in pex_per_switch.items():
         pipe.set(f"pex_switch_temp_{bus}", str(temp), ex=PEX_KEY_TTL_SEC)
     if pex_max is not None:
