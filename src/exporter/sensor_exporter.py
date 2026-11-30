@@ -51,6 +51,10 @@
 #   mem_available           GiB          host     memory available
 #   nic_{ifname}_stat       0/1 bool     host     NIC link (1=UP)
 #   ib_nic_temp             °C           host     IB NIC ASIC temp (opt.)
+#   pex_switch_temp_{bus}   °C           host     PCIe switch hottest sensor,
+#                                                   per upstream bus (TTL 15s)
+#   pex_switch_temp_max     °C           host     hottest of all switches; absent
+#                                                   if any switch failed to read
 #   host_stat               0/1 bool     gadget   host online (1=online)
 #   host_ttl                ms epoch     host     TTL key; expires in 5s
 # ===============================================================================
@@ -242,6 +246,17 @@ class DLCCollector:
         # IB
         if client.exists("ib_nic_temp"):
             g.add_metric([srv, "ib", "temperature", "°C", ""], get_float("ib_nic_temp"))
+
+        # PCIe switch (Broadcom PEX89000, dg5R) — hottest sensor per switch, keyed by
+        # upstream bus; keys carry a TTL, so a stopped host drops them from the set.
+        for sw_key in sorted(client.keys("pex_switch_temp_*")):
+            bus = sw_key[len("pex_switch_temp_"):]
+            if bus == "max":
+                continue
+            g.add_metric([srv, "pcie_switch", "temperature", "°C", bus], get_float(sw_key))
+        if client.exists("pex_switch_temp_max"):
+            g.add_metric([srv, "pcie_switch", "temperature_max", "°C", ""],
+                         get_float("pex_switch_temp_max"))
 
         # NVMe storage
         # Export whatever current nvme_*_temp keys exist. Do not gate on host_ttl:
