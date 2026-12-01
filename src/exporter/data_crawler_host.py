@@ -23,6 +23,9 @@ NVME_KEY_TTL_SEC = 60
 # gpu_*/npu_* keys expire so a removed chip or a stopped host shows up as an
 # absent key, which sensor_exporter skips instead of exporting stale values.
 CHIP_KEY_TTL_SEC = 60
+# PCIe switch temps feed the Pi fan curve, which runs fans at max when the key is
+# absent — keep the TTL short so a stalled host/sg_ses read fails safe quickly.
+PEX_KEY_TTL_SEC = 15
 
 
 def get_sensors_json() -> dict:
@@ -490,6 +493,103 @@ def get_ib_nic_asic_temp(mst_dev: str = "/dev/mst/mt4129_pciconf0"):
     return out if out else None
 
 
+SCSI_GENERIC_DIR = "/sys/class/scsi_generic"
+_PCI_BDF_RE = re.compile(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-9]")
+
+
+def _read_sysfs(path: str) -> str:
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def find_pex_switches() -> List[tuple]:
+    """
+    Broadcom PEX89000 PCIe switch management endpoints, as (upstream_bus, /dev/sgN),
+    sorted by upstream bus. Same discovery as DEEPGadget/pextemp pex_temp.sh: each
+    switch exposes a SES enclosure "BROADCOM RDK"; its upstream port is the first
+    Broadcom (0x1000) PCI bridge on the sysfs path.
+    """
+    out = []
+    try:
+        names = sorted(os.listdir(SCSI_GENERIC_DIR))
+    except OSError:
+        return out
+
+    for name in names:
+        dev = os.path.realpath(os.path.join(SCSI_GENERIC_DIR, name, "device"))
+        if _read_sysfs(os.path.join(dev, "vendor")).replace(" ", "") != "BROADCOM":
+            continue
+        if _read_sysfs(os.path.join(dev, "model")).replace(" ", "") != "RDK":
+            continue
+        bdfs = _PCI_BDF_RE.findall(dev)
+        if not bdfs:
+            continue
+        upstream = bdfs[-1]
+        for bdf in bdfs:
+            pci = os.path.join("/sys/bus/pci/devices", bdf)
+            if _read_sysfs(os.path.join(pci, "vendor")) == "0x1000" and \
+                    _read_sysfs(os.path.join(pci, "class")).startswith("0x0604"):
+                upstream = bdf
+                break
+        out.append((upstream.split(":")[1], f"/dev/{name}"))
+
+    out.sort()
+    return out
+
+
+def read_pex_switch_temps(sg_dev: str):
+    """5 temperature sensors of one switch via `sg_ses -p es -j` (read-only). None on failure."""
+    try:
+        p = subprocess.run(
+            ["sg_ses", "-p", "es", "-j", sg_dev],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    if p.returncode != 0:
+        return None
+
+    temps = []
+    in_temp = False
+    for raw_line in p.stdout.splitlines():
+        line = raw_line.strip()
+        if re.match(r"^TempSense\d+ ", line):
+            in_temp = True
+        elif re.match(r"^(VoltageSense\d+ |[A-Za-z]+InSubEnclsr)", line):
+            in_temp = False
+        elif in_temp and "Temperature=" in line:
+            m = re.search(r"Temperature=\s*([-+]?[0-9]+(?:\.[0-9]+)?)\s*C", line)
+            if m:
+                temps.append(float(m.group(1)))
+            in_temp = False
+    return temps or None
+
+
+def get_pex_switch_telemetry():
+    """
+    Returns ({upstream_bus: hottest_sensor_c}, overall_max_c, detected_switch_count).
+    overall_max_c is None unless EVERY detected switch was read — the fan curve treats
+    a missing pex_switch_temp_max as "unknown -> fans to max", so a switch that stops
+    answering must not be hidden behind the others' max.
+    """
+    per_switch = {}
+    switches = find_pex_switches()
+    for bus, sg_dev in switches:
+        temps = read_pex_switch_temps(sg_dev)
+        if temps:
+            per_switch[bus] = max(temps)
+    if switches and len(per_switch) == len(switches):
+        return per_switch, max(per_switch.values()), len(switches)
+    return per_switch, None, len(switches)
+
+
 def get_nvme_temps_from_text(text: str) -> dict:
     """
     NVMe는 plain `sensors` 출력 기준 Composite 줄만 읽는다.
@@ -609,6 +709,23 @@ def write_metrics_once():
 
     pipe.set("nvme_count", str(nvme_count), ex=NVME_KEY_TTL_SEC)
     clear_stale_nvme_keys(pipe, nvme_count)
+
+    # PCIe switch (Broadcom PEX89000) temps — hottest sensor per switch + overall max.
+    # On a partial read the max key is deleted, not left to expire, so the fan curve
+    # reacts on its next cycle. pex_switch_count is the board-presence flag the fan
+    # curve gates on: no TTL (a stopped host must still read as "board present, no
+    # data" -> fans max), deleted only when no switch is detected at all.
+    pex_per_switch, pex_max, pex_count = get_pex_switch_telemetry()
+    if pex_count > 0:
+        pipe.set("pex_switch_count", str(pex_count))
+    else:
+        pipe.delete("pex_switch_count")
+    for bus, temp in pex_per_switch.items():
+        pipe.set(f"pex_switch_temp_{bus}", str(temp), ex=PEX_KEY_TTL_SEC)
+    if pex_max is not None:
+        pipe.set("pex_switch_temp_max", str(pex_max), ex=PEX_KEY_TTL_SEC)
+    else:
+        pipe.delete("pex_switch_temp_max")
 
     # Host heartbeat
     pipe.set("host_ttl", int(time.time() * 1000))

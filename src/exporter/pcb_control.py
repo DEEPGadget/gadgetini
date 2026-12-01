@@ -20,6 +20,13 @@ the two in step):
                             threshold.md Critical >65 C.
             The SoCs in the box (AI processor 75 C, CPU 85 C, NIC 105 C junction) tolerate
             more than either of these, so they are not the binding constraint.
+              pcie_switch 95 C  Broadcom PEX89000 switch board, hottest sensor of all
+                            switches, read by the host via SES (pextemp). The switch
+                            firmware warns at 105 C / critical 115 C; 95 C keeps 10 C margin.
+                            min_temp 70 C sits just above the measured fan-max peak (70 C).
+                            present_key: pex_switch_count — the host sets it only when a
+                            switch board is detected; without it the source is skipped.
+                            on_missing: max — board present but no reading -> fans to 100%.
   min_temp  where the fan leaves the min_duty idle floor (80 = 8%) and starts ramping;
             27 C for both sources. Only the span between the two anchors is interpolated.
             This one is an operating-policy choice, NOT a part limit — datasheets give
@@ -83,6 +90,17 @@ class _CurveSource:
         self.max_temp = float(src_cfg.get('max_temp', 60))
         self.min_duty = int(src_cfg.get('min_duty', 80))
         self.max_duty = int(src_cfg.get('max_duty', 1000))
+        # What to do when the Redis value is absent/unparsable: 'min' (idle floor, the
+        # historical behaviour) or 'max' (fail safe — used for host-reported sources such
+        # as the PCIe switch, whose key expires when the host stops reporting).
+        self.on_missing = 'max' if str(src_cfg.get('on_missing', 'min')).lower() == 'max' else 'min'
+        # Optional hardware-presence gate: while this Redis key is absent the source is
+        # left out of the max() entirely, so units without that hardware (e.g. no PCIe
+        # switch board) keep the original coolant/chassis behaviour.
+        self.present_key = src_cfg.get('present_key') or None
+
+    def is_present(self, rd):
+        return self.present_key is None or bool(rd.exists(self.present_key))
         if self.max_temp <= self.min_temp:
             self.max_temp = self.min_temp + 1.0
 
@@ -96,7 +114,10 @@ class _CurveSource:
             except (TypeError, ValueError):
                 temp_c = None
 
-        if temp_c is None:
+        if temp_c is None and self.on_missing == 'max':
+            duty = self.max_duty
+            log.debug("%s: no %s — duty -> max_duty (fail safe %d)", self.key, self.redis_key, self.max_duty)
+        elif temp_c is None:
             duty = self.min_duty
             log.debug("%s: no %s — duty -> min_duty (idle baseline %d)", self.key, self.redis_key, self.min_duty)
         else:
@@ -136,6 +157,8 @@ class FanCurveController:
 
         results = []
         for src in self.sources:
+            if not src.is_present(rd):
+                continue
             duty, temp_c = src.compute(rd)
             results.append((src, duty, temp_c))
 
@@ -164,6 +187,10 @@ class FanCurveController:
         self._last_winner = winner_src.key
 
         pipe = rd.pipeline()
+        active = {src.key for src, _, _ in results}
+        for src in self.sources:
+            if src.key not in active:
+                pipe.delete(K.pwm_curve_source_duty(src.key))  # skipped: no stale duty in UI
         for src, src_duty, _ in results:
             pipe.set(K.pwm_curve_source_duty(src.key), src_duty)
         pipe.set(K.PWM_CURVE_SELECTED_SOURCE, winner_src.key)

@@ -15,6 +15,7 @@ const DEFAULTS_PATH =
 const BUILTIN_SOURCES = [
   { key: "coolant", label: "Coolant Outlet Temp", redis_key: "coolant_temp_outlet1", min_temp: 27, max_temp: 65, min_duty: 80, max_duty: 1000 },
   { key: "chassis", label: "Chassis Temperature", redis_key: "air_temp", min_temp: 27, max_temp: 40, min_duty: 80, max_duty: 1000 },
+  { key: "pcie_switch", label: "PCIe Switch Temp", redis_key: "pex_switch_temp_max", present_key: "pex_switch_count", min_temp: 70, max_temp: 95, min_duty: 80, max_duty: 1000, on_missing: "max" },
 ];
 
 function isUsableSource(s) {
