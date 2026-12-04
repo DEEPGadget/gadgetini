@@ -10,7 +10,7 @@ sudo sed -i 's/static{this\.LoginTitle="Welcome to Grafana"}/static{this.LoginTi
 sudo sed -i 's/{text:"Grafana"}/{text:"gadgetini"}/g' 3729.*.js
 
 
-cd /home/gadgetini/gadgetini/src/gui
+cd /home/gadgetini/gadgetini/src/gui/grafana/common
 sudo cp ./fav32.png /usr/share/grafana/public/img/fav32.png
 sudo cp ./grafana_icon.svg /usr/share/grafana/public/img/grafana_icon.svg
 

@@ -1,131 +1,56 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for AI coding agents (Claude Code and similar) working in this repository.
+Read [README.md](README.md) for the architecture and installation, and [docs/](docs/)
+for the details. This file lists only what is easy to get wrong.
 
-## Project Overview
+## Layout
 
-Gadgetini is a server monitoring system for Direct Liquid Cooling (DLC) systems by DeepGadget. It monitors hardware health (CPUs, GPUs, temperatures, coolant levels) on a Raspberry Pi 4 B+ and provides visualization through a physical TFT display and web dashboard.
+| Path | What |
+|---|---|
+| `src/exporter/` | `data_crawler.py` (Pi collector + fan curve), `data_crawler_host.py` (host collector), `sensor_exporter.py` (Prometheus :9003), PCB driver/control, `test/` fake-data scenarios |
+| `src/display/` | TFT display: viewers, per-model profiles, `config.ini` |
+| `src/gui/gadgetini-web/` | Next.js 15 settings UI (:3001): fan curve, control mode, PWM, display screens, email alerts |
+| `src/gui/grafana/` | Grafana dashboards and alert rules per model. `<model>_dashboard_dev/build.py` splits and rebuilds the HTML panels |
+| `src/configure/` | systemd units (Pi / host), USB gadget network, Redis, nginx |
+| `src/exporter/legacy/`, `src/gui/gadgetini-cluster/` | Old or experimental code. Not installed by the README |
 
-## Architecture
+## Rules that are easy to break
 
-```
- HOST (dg5W)              GADGETINI (Raspberry Pi 4)
-                          ┌─────────────────────────────────────────────┐
-┌──────────────┐          │ ┌──────────┐    ┌──────────────┐           │
-│data_crawler_ │─USB Net─▶│ │          │◀───│data_crawler  │◀─Sensors  │
-│host.py       │ TCP/IPv6 │ │  Redis   │    │.py           │  (NTC,    │
-│(CPU/GPU/NIC) │          │ │          │    └──────────────┘   DHT11,  │
-└──────────────┘          │ └────┬─────┘                       MPU6050)│
-                          │      │                                     │
-                          │ ┌────┴─────────────┐                       │
-                          │ ▼                   ▼                       │
-                          │ ┌────────┐   ┌──────────┐                  │
-                          │ │  TFT   │   │ Exporter │                  │
-                          │ │Display │   │  :9003   │                  │
-                          │ └────────┘   └────┬─────┘                  │
-                          │      ▲            ▼                        │
-                          │ ┌─────────┐  ┌──────────┐  ┌────────┐     │
-                          │ │Next.js  │  │Prometheus│─▶│Grafana │     │
-                          │ │Web:3001 │  │  :9090   │  │ :3000  │     │
-                          │ └─────────┘  └──────────┘  └────────┘     │
-                          │ (config.ini)                               │
-                          └─────────────────────────────────────────────┘
-```
+- **Hardcoded paths.** Units and scripts assume `/home/gadgetini/gadgetini`. Do not move files without updating `src/configure/`.
+- **One key set for both backends.** PCB (Gen3) and ADS1256 (legacy) write the same Redis keys, listed in `src/exporter/redis_keys.py` and [docs/redis-keys.md](docs/redis-keys.md). Update both when you add a key.
+- **Absent key = no data.** Never write 0 or a placeholder for a missing reading. Delete the key or let its TTL expire.
+- **Duty floors.** The auto fan curve never goes below a source's `min_duty`. Manual pump duty is clamped to the pump range, and 0 means off. Keep these guards in `pcb_control.py`.
+- **Thresholds live in one place.** [docs/thresholds.md](docs/thresholds.md), the fan-curve anchors in `pcb_config.yaml` / `pcb_defaults.yaml`, and the Grafana alert JSON must agree.
+- **The model comes from `src/display/config.ini`** (`[PRODUCT] name`). The collector, exporter, display, nginx and Grafana labels all read it. Use the exact casing `dg5W` / `dg5R`.
+- **No secrets in the repo.** Do not commit credentials, `.claude/` settings or `.env` files.
 
-**Key data flow:**
-- Host: `data_crawler_host.py` collects CPU/GPU/NIC metrics → writes directly to Gadgetini Redis via USB gadget network (TCP/IPv6)
-- Gadgetini: a single `data_crawler.py` collects DLC sensor metrics (coolant, leak, gyro, air temp/humidity) → Redis. It auto-detects the backend at startup — PCB control board (Modbus RTU) when no ADS1256 is present, else legacy ADS1256 (SPI). Air temp/humidity and gyro are Pi-attached on both paths.
-- Redis → Exporter (:9003) → Prometheus (:9090) → Grafana (:3000)
-- Redis → TFT Display (reads sensor data)
-- Next.js Web (:3001) is a configuration UI for the TFT display (config.ini), not a Redis consumer
+## Commands
 
-## Directory Structure
-
-- `src/display/` - Physical TFT display rendering (ST7789 driver, plotting)
-- `src/exporter/` - Sensor collection, Prometheus exporter, serial communication
-- `src/configure/daemons/` - systemd service files for gadgetini and host
-- `src/gui/gadgetini-web/` - Next.js 15 web dashboard
-- `src/configure/` - USB gadget network setup scripts
-
-## Common Commands
-
-### Web Dashboard (src/gui/gadgetini-web/)
 ```bash
-npm run dev       # Development server on :3001
-npm run build     # Production build
-npm run start     # Run production build
-npm run lint      # ESLint
+# Web UI
+cd src/gui/gadgetini-web && npm run dev      # :3001; also: npm run build / start / lint
+
+# Run components by hand (stop the matching service first)
+python3 src/exporter/data_crawler.py
+python3 src/exporter/sensor_exporter.py
+cd src/display && python3 display_main.py
+
+# Fake sensor data for UI work
+python3 src/exporter/test/run_normal.py      # run_warning.py / run_critical.py
+
+# Logs
+sudo journalctl -u data_crawler -u sensor_exporter -u display_pannel -u gadgetini_ui -f
 ```
 
-### Python Backend
-```bash
-# Install dependencies (Rocky Linux 8.9 / RHEL 10)
-sudo dnf install -y redis python311 python3.11-pip lm_sensors
-sudo python3.11 -m pip install pyserial-asyncio redis jsons rich
+There is no automated test suite. At minimum, run `python3 -m py_compile` on the Python
+files you changed and `npm run lint` in the web UI.
 
-# Run components manually
-python3 src/exporter/data_crawler.py        # Sensor data collection (auto-detects PCB / ADS1256)
-python3 src/exporter/sensor_exporter.py     # Prometheus endpoint :9003
-python3 src/exporter/data_crawler_host.py   # Host-side metrics → Gadgetini Redis over USB net
-python3 src/display/display_main.py         # TFT display driver
-```
+## Releasing
 
-### systemd Services
-Service files in `src/configure/daemons/gadgetini/` and `src/configure/daemons/host/`
-```bash
-sudo systemctl enable --now redis
-sudo systemctl enable --now data_crawler.service
-sudo systemctl enable --now sensor_exporter.service
-```
+The version string appears in three places. Bump all of them together, add a
+`CHANGELOG.md` entry, and tag `vX.Y.Z`:
 
-### USB Network Configuration
-```bash
-sudo bash src/configure/usb-gadget-host.sh
-sudo bash src/configure/usb-gadget-gadgetini.sh
-```
-
-## Key Files
-
-- `src/exporter/dlc_sensors.py` - Pi-attached sensors (ADS1256 coolant via Steinhart-Hart, HDC302x/DHT11 air, MPU6050 gyro) + graceful ADS1256 fallback
-- `src/exporter/pcb_driver.py` - PCB Modbus driver (PCBDriver, health_check/poll, detect_backend, apply_initial_state)
-- `src/exporter/pcb_control.py` - Fan/pump control via temperature curve (FanCurveController, ConfigReloader) + pcb_config.yaml hot-reload. Ensures PWM is never 0 (which = 100% fan speed)
-- `src/exporter/legacy/serial_sender_v2.py` / `serial_receiver_v2.py` - Legacy async serial host link (superseded by USB gadget network)
-- `src/display/display_main.py` - Main display loop reading from Redis
-- `src/display/config.ini` - Display layout configuration
-- `src/gui/gadgetini-web/app/api/` - Next.js API routes for node health, system control
-
-## Redis Keys
-
-**Coolant System:**
-- `coolant_temp_inlet1`, `coolant_temp_outlet1`, `coolant_temp_inlet2`, `coolant_temp_outlet2` (°C, from NTC thermistors)
-- `coolant_delta_t1`, `coolant_delta_t2` (temperature difference)
-- `coolant_level`, `coolant_leak`, `coolant_flow_lpm` (flow estimate)
-
-**Fan/Pump Control:**
-- `pwm_duty_pump_0..3` (pump CH1~4, 0~1000 = 0~100%, readback from PCB registers via poll)
-- `pwm_duty_fan_0..7` (fan CH5~12, 0~1000, readback from PCB registers via poll)
-- `fan_rpm_0..7` (fan tachometer readings, RPM, sticky: only set if tach ever >0)
-- `manual_pwm_target_pump_0..3` (pump CH1~4 manual mode targets, 0~1000, clamped to [min_duty, max_duty] on apply)
-- `manual_pwm_target_fan_0..7` (fan CH5~12 manual mode targets, 0~1000)
-- `control_mode` ('auto' = FanCurveController applies duty from temp curve, 'manual' = applies duty from manual_pwm_target_* keys)
-
-**Host Metrics (from data_crawler_host.py):**
-- `cpu_temp_0`, `gpu_temp_0..3`, `gpu_curr_pwr_*`, `mem_usage`, `mem_total`
-- `npu_name_*`, `npu_temp_*`, `npu_curr_pwr_*`, `npu_curr_mem_*`, `npu_max_mem_*` (FuriosaAI NPU via `furiosa-smi`; no `npu_max_pwr_*`)
-- `gpu_*` / `npu_*` keys carry a 60s TTL; exporter exports indexes `< config.ini gpu_count / npu_count` whose `*_temp_{i}` key exists, as components `gpu{i}` / `npu{i}` (Grafana: `component=~"(gpu|npu)[0-9]+"`)
-
-**System Status:**
-- `comm_status` ('ok' / 'timeout' / 'disconnected')
-- `comm_consecutive_failures` (PCB communication retry count)
-
-## Hardware Context
-
-- **Display**: Adafruit 1.9" 320x170 ST7789 TFT
-- **ADC**: ADS1256 via Waveshare High-Precision AD/DA Board
-- **Sensors**: DHT11 (humidity/temp), 10k NTC thermistor (coolant), MPU6050 (chassis stability), liquid leak/level/flow sensors
-
-## Hardcoded Paths
-
-Code assumes these installation paths:
-- Gadgetini: `/home/gadgetini/gadgetini/`
-- ADS1256 driver: `/home/gadgetini/High-Precision-AD-DA-Board-Code/RaspberryPI/ADS1256/python3`
+- `src/display/config.ini`: `[PRODUCT] version` (shown on the TFT footer)
+- `src/gui/gadgetini-web/package.json` and the root entries of `package-lock.json`
+- `src/gui/gadgetini-web/app/page.js` (version label in the UI header)

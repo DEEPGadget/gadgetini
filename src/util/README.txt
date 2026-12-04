@@ -1,1 +1,0 @@
-About gadgetini adm tool
