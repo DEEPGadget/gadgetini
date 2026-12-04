@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to gadgetini are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-04
+
+First stable release.
+
+### Supported hardware
+
+- DeepGadget **dg5W** (NVIDIA GPU) and **dg5R** (FuriosaAI RNGD NPU) servers
+- Gen3 PCB control board over RS485 Modbus RTU (board Rev_C), and the legacy Gen1–2
+  ADS1256 sensor board. The backend is auto-detected at startup.
+- Raspberry Pi 4 Model B on Raspberry Pi OS 12 (bookworm)
+
+### Features
+
+- **Single sensor collector** (`data_crawler.py`): coolant inlet/outlet temperatures
+  and ΔT, leak, level, estimated flow, chassis air temperature, humidity and vibration.
+  The collector keeps running while the PCB is unreachable.
+- **Cooling control**: temperature-based fan curve over coolant, chassis and
+  PCIe-switch sources (the highest requested duty wins), manual PWM mode, and live
+  reload of `pcb_config.yaml`.
+- **Host telemetry over USB network**: CPU temperature, power and usage, memory,
+  NVIDIA GPU, FuriosaAI NPU, NIC link state, InfiniBand NIC temperature, NVMe and
+  Broadcom PEX89000 PCIe switch temperatures.
+- **TFT display**: per-model JSON profiles, rotating viewers, 24 h history graphs,
+  full-screen leak warning, terminal configuration tool (`gadgetini_manager.py`).
+- **Web settings UI** (Next.js, `:3001`): fan curve, control mode, manual PWM, display
+  screens, Grafana email-alert (SMTP) settings, reboot. English and Korean.
+- **Monitoring**: Prometheus exporter (`:9003`), Grafana dashboards and alert rules
+  for dg5W and dg5R, and nginx routes `/` → UI and `/dashboard` → Grafana.
+
+### Changed for the release
+
+- License set to **LGPL-3.0-or-later**. Added `THIRD_PARTY_NOTICES.md` and the font
+  license (`src/display/fonts/OFL.txt`).
+- Version unified to `1.0.0` in `src/display/config.ini` and the web UI.
+- Documentation reorganised: one README, with details in `docs/`.
+  Removed placeholder and duplicate READMEs.
+- `src/exporter/requirements.txt` now lists `pymodbus`, `pyserial` and `PyYAML`.
+
+### Security
+
+- Removed committed local tool settings (`.claude/`) that contained credentials.
+- `import_alerts.py` no longer has a built-in Grafana password. Pass `--password` or
+  set `GRAFANA_PASSWORD`; otherwise it prompts.
+
+## 0.x - 2025-02 to 2026-11
+
+Pre-release development. The tags `0.2` and `0.3` mark earlier internal snapshots.
+
+[1.0.0]: https://github.com/DEEPGadget/gadgetini/releases/tag/v1.0.0

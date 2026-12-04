@@ -63,7 +63,7 @@ function HomeInner() {
       <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 sm:p-4 bg-gray-200 gap-3 sm:gap-4">
         <h1 className="text-gray-800 font-bold text-lg pl-4">
           Gadgetini{" "}
-          <span className="text-gray-500 font-semibold text-sm sm:text-base">v0.3</span>
+          <span className="text-gray-500 font-semibold text-sm sm:text-base">v1.0.0</span>
         </h1>
 
         <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto pl-4">
