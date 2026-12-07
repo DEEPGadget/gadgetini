@@ -47,7 +47,7 @@
 <text x="140.0" y="286" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">control board settings:</text>
 <text x="140.0" y="304" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">Modbus port, wiring, pumps</text>
 <text x="140.0" y="322" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">fan curve (Web UI edits it)</text>
-<text x="140.0" y="340" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">factory: pcb_defaults.yaml</text>
+<text x="140.0" y="340" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">Reset → pcb_defaults.yaml</text>
 <rect x="600" y="244" width="240" height="120" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
 <rect x="606" y="324" width="228" height="34" rx="7" fill="#D82C20"/>
 <text x="720.0" y="347.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Redis</text>

@@ -23,6 +23,23 @@ read them. Each box with a `.service` badge is a systemd unit.
 
 ## Components
 
+### Grafana · [src/gui/grafana](src/gui/grafana/README.md)
+
+- Dashboard at `http://<gadgetini-ip>/dashboard`; nginx redirects to the dashboard of the
+  configured model.
+- Alert rules for cooling, environment, compute and InfiniBand NIC, sent by email.
+
+### Web UI · [src/gui/gadgetini-web](src/gui/gadgetini-web/README.md)
+
+- Settings page at `http://<gadgetini-ip>/` (Next.js behind nginx), in English and Korean.
+- Control mode and manual PWM, fan curve, display screens, server model, email alert server,
+  IP address and reboot.
+
+### Exporter · [src/exporter](src/exporter/README.md#exporter-sensor_exporterpy)
+
+- `sensor_exporter.py` publishes the Redis values as the Prometheus metric `dlc_system_sensor` on
+  `:9003`. Prometheus scrapes it and Grafana reads from Prometheus.
+
 ### Data Crawler · [src/exporter](src/exporter/README.md)
 
 - `data_crawler.py`: one loop every second. Reads coolant temperature, leak and level from the
@@ -33,17 +50,6 @@ read them. Each box with a `.service` badge is a systemd unit.
 - `pcb_config.yaml` holds the Modbus settings, fan curve and wiring, and is reloaded while running.
 - Keeps running while the control board is off, so air values keep updating.
 
-### Host Crawler · [src/exporter](src/exporter/README.md#host-crawler-data_crawler_hostpy)
-
-- `data_crawler_host.py` runs on the host server every second and writes CPU, memory, GPU, NPU,
-  NIC, NVMe and PCIe switch values into gadgetini's Redis over the USB network.
-- Values expire when the host stops, so gadgetini never shows stale host data.
-
-### Exporter · [src/exporter](src/exporter/README.md#exporter-sensor_exporterpy)
-
-- `sensor_exporter.py` publishes the Redis values as the Prometheus metric `dlc_system_sensor` on
-  `:9003`. Prometheus scrapes it and Grafana reads from Prometheus.
-
 ### Display · [src/display](src/display/README.md)
 
 - Cycles through screens (viewers) on the 320 × 170 TFT, each with a live graph and the current
@@ -52,17 +58,11 @@ read them. Each box with a `.service` badge is a systemd unit.
 - Which sensors and screens exist is defined per model in `profiles/<model>.json`; which screens
   rotate is set in `config.ini`.
 
-### Web UI · [src/gui/gadgetini-web](src/gui/gadgetini-web/README.md)
+### Host Crawler · [src/exporter](src/exporter/README.md#host-crawler-data_crawler_hostpy)
 
-- Settings page at `http://<gadgetini-ip>/` (Next.js behind nginx), in English and Korean.
-- Control mode and manual PWM, fan curve, display screens, server model, email alert server,
-  IP address and reboot.
-
-### Grafana · [src/gui/grafana](src/gui/grafana/README.md)
-
-- Dashboard at `http://<gadgetini-ip>/dashboard`; nginx redirects to the dashboard of the
-  configured model.
-- Alert rules for cooling, environment, compute and InfiniBand NIC, sent by email.
+- `data_crawler_host.py` runs on the host server every second and writes CPU, memory, GPU, NPU,
+  NIC, NVMe and PCIe switch values into gadgetini's Redis over the USB network.
+- Values expire when the host stops, so gadgetini never shows stale host data.
 
 ### Installation and services · [src/configure](src/configure/README.md)
 
@@ -77,10 +77,10 @@ TBD
 
 | Path | Contents |
 |---|---|
-| [`src/exporter/`](src/exporter/README.md) | Data Crawler, Host Crawler, Exporter, fake-data tests |
-| [`src/display/`](src/display/README.md) | TFT display program, model profiles, fonts |
-| [`src/gui/gadgetini-web/`](src/gui/gadgetini-web/README.md) | Web UI |
 | [`src/gui/grafana/`](src/gui/grafana/README.md) | Dashboards, alert rules, import and branding tools |
+| [`src/gui/gadgetini-web/`](src/gui/gadgetini-web/README.md) | Web UI |
+| [`src/exporter/`](src/exporter/README.md) | Exporter, Data Crawler, Host Crawler, fake-data tests |
+| [`src/display/`](src/display/README.md) | TFT display program, model profiles, fonts |
 | [`src/configure/`](src/configure/README.md) | Install scripts and systemd units for gadgetini and the host |
 | `src/gui/gadgetini-cluster/` | Multi-node view (not installed by default) |
 | `src/util/` | `ggtntool.sh` command-line helper |

@@ -17,7 +17,7 @@ English and Korean (`app/i18n.js`).
 | `/api/control/mode` | GET, PUT | Redis `control_mode`, `manual_pwm_target_*` | Switch auto / manual. Going to manual copies the current duty, so the fans do not jump |
 | `/api/control/pwm` | GET, PUT | Redis `pwm_duty_*`, `manual_pwm_target_*` | Read current duty, set manual pump and fan duty |
 | `/api/control/fan-curve` | GET, PUT | `src/exporter/pcb_config.yaml` | Edit the fan curve sources. `data_crawler` reloads the file |
-| `/api/control/fan-curve/defaults` | GET, POST | `src/exporter/pcb_defaults.yaml` → `pcb_config.yaml` | Reset the fan curve to the factory values |
+| `/api/control/fan-curve/defaults` | GET, POST | `src/exporter/pcb_defaults.yaml` → `pcb_config.yaml` | Reset the fan curve to the default values |
 | `/api/display-config` | GET, POST | `src/display/config.ini` | TFT screens on/off, rotation time, orientation, device counts |
 | `/api/server-select` | GET, POST | `src/display/config.ini` `name=` | Server model (dg5W / dg5R) |
 | `/api/grafana/smtp` | GET, PUT, DELETE | `/etc/grafana/grafana.ini` `[smtp]` | Email alert server. Restarts `grafana-server`; the password is never sent back |
