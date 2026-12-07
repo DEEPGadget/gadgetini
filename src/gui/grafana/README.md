@@ -116,13 +116,21 @@ Prometheus one, and `--delete` clears the alert folder first.
 
 ## Editing the HTML panels
 
-The HTML panels are stored inside the dashboard JSON. To edit them as normal files:
+The HTML panels are stored inside the dashboard JSON. Each model has its own copy and its own
+`build.py`, so edit both models when a change applies to both:
+
+| Model | Folder |
+|---|---|
+| dg5W | `dg5W/dg5W_dashboard_dev/` |
+| dg5R | `dg5R/dg5R_dashboard_dev/` |
 
 ```bash
-cd src/gui/grafana/dg5W/dg5W_dashboard_dev
-python3 build.py extract    # dashboard JSON → panels/<nn>_<name>/{html.html,style.css,onInit.js,onRender.js}
+cd src/gui/grafana/<model>/<model>_dashboard_dev
+python3 build.py extract    # <model>_dashboard.json → panels/<nn>_<name>/{html.html,style.css,onInit.js,onRender.js}
 # edit the files
-python3 build.py build      # files → dashboard JSON
+python3 build.py build      # files → <model>_dashboard.json
 ```
 
-Then import the JSON again, or paste it into the dashboard's JSON model.
+The panel files are kept in the repository, so `extract` is needed only after the dashboard was
+changed in Grafana and exported. To load the result into Grafana, run
+`sudo bash src/configure/gadgetini/grafana.sh`; it overwrites both dashboards.
