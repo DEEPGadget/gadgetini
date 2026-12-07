@@ -13,10 +13,10 @@ All documents of this repository, by topic. Diagrams are in [images/](images/).
 
 | Document | Contents |
 |---|---|
+| [Data Crawler, Host Crawler, Exporter](../src/exporter/README.md) | Sensor collection, fan curve, `pcb_config.yaml`, host telemetry, Prometheus endpoint, Redis keys, tests with fake data |
+| [Display](../src/display/README.md) | TFT screens, model profiles, `config.ini`, screen layout |
 | [Grafana](../src/gui/grafana/README.md) | Dashboards, thresholds, alert rules, setup, editing the HTML panels |
 | [Web UI](../src/gui/gadgetini-web/README.md) | Settings page, API routes, build |
-| [Exporter, Data Crawler, Host Crawler](../src/exporter/README.md) | Prometheus endpoint, sensor collection, fan curve, `pcb_config.yaml`, host telemetry, Redis keys, tests with fake data |
-| [Display](../src/display/README.md) | TFT screens, model profiles, `config.ini`, screen layout |
 | [Installation and services](../src/configure/README.md) | Install scripts, systemd units |
 
 ## Reference
@@ -32,8 +32,8 @@ All documents of this repository, by topic. Diagrams are in [images/](images/).
 | Image | Used in |
 |---|---|
 | [architecture.svg](images/architecture.svg) | README |
-| [grafana.svg](images/grafana.svg) | src/gui/grafana |
-| [webui.svg](images/webui.svg) | src/gui/gadgetini-web |
 | [exporter.svg](images/exporter.svg) | src/exporter |
 | [display.svg](images/display.svg), [screen-layout.svg](images/screen-layout.svg) | src/display |
+| [grafana.svg](images/grafana.svg) | src/gui/grafana |
+| [webui.svg](images/webui.svg) | src/gui/gadgetini-web |
 | [configure.svg](images/configure.svg) | src/configure |

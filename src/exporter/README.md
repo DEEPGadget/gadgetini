@@ -1,4 +1,4 @@
-# Exporter, Data Crawler and Host Crawler
+# Data Crawler, Host Crawler and Exporter
 
 `src/exporter/` contains the programs that read sensors, drive the pumps and fans, and publish the
 values. On gadgetini, everything is exchanged through Redis. The host server writes into the same
@@ -8,23 +8,9 @@ Redis over the USB network link.
 
 | Program | Runs on | Unit | What it does |
 |---|---|---|---|
-| `sensor_exporter.py` | gadgetini | `sensor_exporter.service` | Exposes Redis values as Prometheus metrics |
 | `data_crawler.py` | gadgetini | `data_crawler.service` | Reads the DLC sensors, runs the fan curve or manual PWM, writes Redis |
 | `data_crawler_host.py` | host server | `data_crawler.service` (host) | Reads host telemetry, writes it to gadgetini's Redis over USB |
-
-## Exporter (`sensor_exporter.py`)
-
-Serves one metric family, `dlc_system_sensor`, on port 9003 (`/metrics`), with the
-labels `server`, `component`, `metric`, `unit` and `extra`. Only keys that exist in Redis are
-exported, so missing sensors do not appear as zeros.
-
-```text
-dlc_system_sensor{server="dg5W",component="cooling",metric="inlet1_temp",unit="°C",extra=""} 31.2
-```
-
-`sensor_exporter` exports GPU/NPU index `i` only when `i < gpu_count / npu_count` in
-`config.ini` **and** `*_temp_{i}` exists. The exported components are `gpu{i}` / `npu{i}`
-(Grafana selector: `component=~"(gpu|npu)[0-9]+"`).
+| `sensor_exporter.py` | gadgetini | `sensor_exporter.service` | Exposes Redis values as Prometheus metrics |
 
 ## Data Crawler (`data_crawler.py`)
 
@@ -124,6 +110,20 @@ to gadgetini's Redis over the USB link.
 Chip, NVMe and PCIe switch keys are written with a TTL, so a removed device or a stopped host
 shows up as a missing key instead of a stale value. `host_ttl` expires after 7 s; gadgetini uses
 it to tell whether the host is writing.
+
+## Exporter (`sensor_exporter.py`)
+
+Serves one metric family, `dlc_system_sensor`, on port 9003 (`/metrics`), with the
+labels `server`, `component`, `metric`, `unit` and `extra`. Only keys that exist in Redis are
+exported, so missing sensors do not appear as zeros.
+
+```text
+dlc_system_sensor{server="dg5W",component="cooling",metric="inlet1_temp",unit="°C",extra=""} 31.2
+```
+
+`sensor_exporter` exports GPU/NPU index `i` only when `i < gpu_count / npu_count` in
+`config.ini` **and** `*_temp_{i}` exists. The exported components are `gpu{i}` / `npu{i}`
+(Grafana selector: `component=~"(gpu|npu)[0-9]+"`).
 
 ## Redis keys
 
