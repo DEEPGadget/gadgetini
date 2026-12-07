@@ -5,7 +5,7 @@ Edit the layout here and regenerate; the SVG is the committed output.
 """
 import sys
 
-W, H = 1160, 950
+W, H = 1205, 950
 F = "Segoe UI, Helvetica Neue, Arial, sans-serif"
 MONO = "Consolas, SFMono-Regular, Menlo, monospace"
 LINE = "#3B5B8C"
@@ -91,7 +91,7 @@ add('''<defs>
 add(f'<rect width="{W}" height="{H}" rx="24" fill="#F3F4F6"/>')
 
 panel(20, 20, 790, 880, "gadgetini")
-HPX, HPW, HPY = 840, 300, 290
+HPX, HPW, HPY = 840, 345, 290
 panel(HPX, HPY, HPW, 900 - HPY, "Host server")
 
 # grid
@@ -145,7 +145,7 @@ pill(cx[B] + 82, g1, "control · status")
 path(f"M{cx[A]},{R2} L{cx[A]},{R1 + CH + 4}")
 # Exporter -> Prometheus (scrape)
 path(f"M{cx[A]},{R3} L{cx[A]},{R2 + CH + 4}")
-pill(cx[A], (R3 + R2 + CH) / 2, "scrape", size=10.5)
+pill(cx[A], (R3 + R2 + CH) / 2 + 5, "scrape", size=10.5)
 # Redis -> Exporter
 path(f"M{B},{R2 + CH - 20} H{(A + CW + B) / 2} V{R3 + CH / 2} H{A + CW + 4}")
 # Data Crawler -> Redis
@@ -188,7 +188,7 @@ path(f"M{hc[2]},{HY} V{yl[2]} H{ex[2]} V{CB + 4}")
 path(f"M{cx[C]},{R3 + CH} V{HY - 4}")
 
 # ── host side ─────────────────────────────────────────────────────────
-HX, HWID, HTOP, HHGT = HPX + 20, 260, HPY + 62, 240
+HX, HWID, HTOP, HHGT = HPX + 20, 305, HPY + 62, 268
 add(f'<rect x="{HX}" y="{HTOP}" width="{HWID}" height="{HHGT}" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>')
 service_badge(HX + HWID / 2, HTOP + 20, "data_crawler.service")
 text(HX + HWID / 2, HTOP + 49, "data_crawler_host.py", size=14, weight=700, fill="#111827", family=MONO)
@@ -196,24 +196,24 @@ text(HX + HWID / 2, HTOP + 68, "host telemetry, every second", size=12.5, weight
 chips = [("CPU · power", "#2F6E9E"), ("Memory", "#2F6E9E"), ("GPU", "#E58E1A"),
          ("NPU", "#E58E1A"), ("NIC link · temp", "#7C3AED"), ("NVMe temp", "#0F766E"),
          ("PCIe switch temp", "#0F766E")]
-CHW, CHH = 112, 22
+CHW, CHH = 132, 26
 for i, (s, col) in enumerate(chips):
     lone = i == len(chips) - 1 and len(chips) % 2
-    x = HX + HWID / 2 - CHW / 2 if lone else (HX + 14, HX + HWID - 14 - CHW)[i % 2]
-    y = HTOP + 82 + (i // 2) * 28
+    x = HX + HWID / 2 - CHW / 2 if lone else (HX + HWID / 2 - CHW - 6, HX + HWID / 2 + 6)[i % 2]
+    y = HTOP + 84 + (i // 2) * 33
     add(f'<rect x="{x}" y="{y}" width="{CHW}" height="{CHH}" rx="6" fill="{col}"/>')
-    text(x + CHW / 2, y + 15.5, s, size=11, weight=600, fill="#FFFFFF")
+    text(x + CHW / 2, y + 17.5, s, size=12, weight=600, fill="#FFFFFF")
 add(f'<rect x="{HX + 6}" y="{HTOP + HHGT - 40}" width="{HWID - 12}" height="34" rx="7" fill="{GREEN}"/>')
 text(HX + HWID / 2, HTOP + HHGT - 17, "Host Crawler", size=15, weight=700, fill="#FFFFFF")
 
 # server (hardware layer), sized to its content
-SW, SHT = 170, 84
+SW, SHT = 240, 112
 SX, SY = HX + HWID / 2 - SW / 2, HY + (HH - SHT) / 2
 add(f'<rect x="{SX}" y="{SY}" width="{SW}" height="{SHT}" rx="10" fill="#1F2937"/>')
 for i in range(3):
-    add(f'<rect x="{SX + 14}" y="{SY + 14 + i * 23}" width="{SW - 28}" height="16" rx="3" fill="#374151"/>')
+    add(f'<rect x="{SX + 16}" y="{SY + 16 + i * 28}" width="{SW - 32}" height="22" rx="4" fill="#374151"/>')
     for j in range(5):
-        add(f'<circle cx="{SX + SW - 26 - j * 12}" cy="{SY + 22 + i * 23}" r="2.6" '
+        add(f'<circle cx="{SX + SW - 32 - j * 14}" cy="{SY + 27 + i * 28}" r="3.2" '
             f'fill="{"#34D399" if j == 0 else "#9CA3AF"}"/>')
 path(f"M{HX + HWID / 2},{SY} L{HX + HWID / 2},{HTOP + HHGT + 4}")
 pill(HX + HWID / 2, (SY + HTOP + HHGT) / 2, "nvidia/furiosa-smi · sensors · ipmi", size=10.5)
