@@ -51,37 +51,51 @@ DHT11, detected in that order), so one image runs on both boards.
 > coolant, leak and level readings stop while the server is off. Air temperature and humidity
 > keep working. Rev_D adds 5 V standby power.
 
-### Fan curve
+### `pcb_config.yaml`: control board settings
 
-Each source in `fan_curve.sources` maps one temperature to a duty, linear between
-`(min_temp, min_duty)` and `(max_temp, max_duty)`. The fans get the **highest** duty requested by
-any source. The shipped sources are coolant outlet, chassis air and the PCIe switch (the latter
-only when the host reports a switch board). The fan curve does not change the pumps: they run
-at `initial_pwm_duty`, clamped to `pump.min_duty`–`pump.max_duty`.
-The reasoning behind the anchors is in the [thresholds](../gui/grafana/README.md#thresholds) and at the top
-of `pcb_control.py`.
+`pcb_config.yaml` holds everything `data_crawler.py` needs to talk to the control board and to
+drive the pumps and fans. `data_crawler.py` reads it at startup and reloads it when the file
+changes, so edits take effect without a restart. The Web UI writes the fan curve part of it, and
+its **Reset** button copies the factory file `pcb_defaults.yaml` over it.
 
-### `pcb_config.yaml`
+| Section | What it controls | Change it when |
+|---|---|---|
+| `modbus` | How to reach the board: serial ports and baud rates (tried in order), slave address, timeout | The board is on another port or speed |
+| `loop.cycle_seconds` | How often the loop runs (1 s) | Rarely |
+| `comm` | After how many failed polls the status becomes `timeout`, then `disconnected` | Rarely |
+| `pwm_freq` | PWM frequency of the board timers: pumps 1 kHz, fans 25 kHz | The pump or fan model changes |
+| `initial_pwm_duty` | Duty set on each channel when the board connects, in 0.1 % steps (`600` = 60 %) | The pump start speed should change |
+| `pump` | Pump duty range (`min_duty`, `max_duty`) and the constants for the estimated flow | The pump model changes |
+| `fan_curve.sources` | The fan curve (below) | Tuning fan speed against temperature |
+| `wiring` | Which board channel is which coolant sensor, level and leak input, pump, fan and fan tachometer | The harness is wired differently |
 
-| Section | Meaning |
-|---|---|
-| `modbus` | Serial ports and baud rates to try, slave address, timeout |
-| `loop.cycle_seconds` | Loop period |
-| `comm` | Failure counts for `timeout` / `disconnected` |
-| `pwm_freq` | PWM timer frequencies (pumps 1 kHz, fans 25 kHz) |
-| `initial_pwm_duty` | Duty applied when the board connects, in 0.1 % (600 = 60 %) |
-| `pump` | Pump duty limits, and the constants for the flow estimate (`coolant_flow_lpm`) |
-| `fan_curve.sources` | Fan curve sources (see above) |
-| `wiring` | Which board channel is which NTC, pump and fan |
+#### Fan curve
 
-The file is reloaded while running. The Web UI edits `fan_curve`; its **Reset** button copies the
-factory values from `pcb_defaults.yaml`.
+Each entry in `fan_curve.sources` turns one temperature into a fan duty:
+
+```yaml
+- key: coolant
+  redis_key: coolant_temp_outlet1   # temperature to follow
+  min_temp: 27                      # at or below this: min_duty
+  max_temp: 65                      # at or above this: max_duty
+  min_duty: 80                      # 8 %
+  max_duty: 1000                    # 100 %
+```
+
+Between `min_temp` and `max_temp` the duty rises linearly. Every source is evaluated each second
+and the fans get the **highest** duty any source asks for. The shipped sources are coolant outlet,
+chassis air and the PCIe switch; the switch source is used only when the host reports a switch
+board (`present_key`), and asks for full speed if its reading is missing (`on_missing: max`).
+
+The fan curve does not change the pumps: they run at `initial_pwm_duty`, kept within
+`pump.min_duty`–`pump.max_duty`. The `max_temp` values follow the
+[thresholds](../gui/grafana/README.md#thresholds); the reasoning is at the top of `pcb_control.py`.
 
 ## Host Crawler (`data_crawler_host.py`)
 
 Runs on the host server every second, as root, from `/opt/gadgetini/venv` (installed by
 [`src/configure/host/install.sh`](../configure/README.md#2-host-server)). It writes
-to Redis at `fd12:3456:789a:1::2` (override with `GADGETINI_REDIS_HOST`).
+to gadgetini's Redis over the USB link.
 
 | Data | Source |
 |---|---|
@@ -99,7 +113,7 @@ it to tell whether the host is writing.
 
 ## Exporter (`sensor_exporter.py`)
 
-Serves one metric family, `dlc_system_sensor`, on `http://<gadgetini>:9003/metrics`, with the
+Serves one metric family, `dlc_system_sensor`, on port 9003 (`/metrics`), with the
 labels `server`, `component`, `metric`, `unit` and `extra`. Only keys that exist in Redis are
 exported, so missing sensors do not appear as zeros.
 
@@ -113,9 +127,8 @@ dlc_system_sensor{server="dg5W",component="cooling",metric="inlet1_temp",unit="�
 
 ## Redis keys
 
-Every component exchanges data through the Redis instance on gadgetini (`localhost:6379`,
-db 0). Keys use flat names. The constants for the keys `data_crawler` writes are in
-`redis_keys.py`.
+Every component exchanges data through the Redis instance on gadgetini. Keys use flat names.
+The constants for the keys `data_crawler` writes are in `redis_keys.py`.
 
 Writers:
 
