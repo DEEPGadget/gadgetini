@@ -1,8 +1,7 @@
 # Web UI (gadgetini-web)
 
 The settings page of gadgetini, a Next.js app. It runs as `gadgetini_ui.service` on `:3001`, and
-nginx serves it at `http://<gadgetini-ip>/`. The page has no login, so keep gadgetini on a trusted
-management network.
+`http://<gadgetini-ip>/` (nginx) redirects to it.
 
 ![web UI components](images/webui.svg)
 

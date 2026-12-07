@@ -141,8 +141,7 @@
 <rect x="917" y="666" width="291" height="170" rx="14" fill="#E8EDF3"/>
 <text x="929" y="684" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="start">HW</text>
 <g transform="translate(950,692) scale(0.85)">
-<path d="M10,20 V6 a6,6 0 0 1 6,-6 H50 a6,6 0 0 1 6,6 V20" fill="none" stroke="#111827" stroke-width="4.5"/>
-<path d="M17,20 V13 a6,6 0 0 1 6,-6 H43 a6,6 0 0 1 6,6 V20" fill="none" stroke="#111827" stroke-width="3.5"/>
+<path d="M12,20 V8 a6,6 0 0 1 6,-6 H48 a6,6 0 0 1 6,6 V20" fill="none" stroke="#111827" stroke-width="5"/>
 <rect x="0" y="18" width="66" height="116" rx="3" fill="#151A22" stroke="#2B3340"/>
 <rect x="3" y="21" width="60" height="5" rx="1" fill="#232A35"/>
 <rect x="3" y="126" width="60" height="5" rx="1" fill="#232A35"/>

@@ -1,0 +1,11 @@
+[Unit]
+Description=gadgetini USB link to the host (NetworkManager profile usb-gadget-gadgetini on usb0)
+After=NetworkManager.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nmcli connection up usb-gadget-gadgetini ifname usb0
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -41,9 +41,18 @@ First stable release.
 - Documentation reorganised: the top README gives the overview, and each component folder
   has its own README with a diagram. Removed placeholder and duplicate READMEs.
 - `src/exporter/requirements.txt` now lists `pymodbus`, `pyserial` and `PyYAML`.
+- Installation: one re-runnable script per side, `src/configure/gadgetini/install.sh` and
+  `src/configure/host/install.sh`. They replace the separate USB, Redis and host setup scripts.
+  `config.txt` is now extended instead of overwritten, and the Prometheus scrape job is added
+  automatically.
+- systemd units: consistent descriptions, `After=redis-server.service`, `multi-user.target`.
+  `nvidia-pm.service` is installed only where `nvidia-smi` exists. Removed the unused
+  `mlnx_interface_mgr@.service` and the duplicate `src/gui/deamon/gadgetini_ui.service`.
 
 ### Security
 
+- Redis listens only on loopback and the USB link address; the install script sets the `bind`
+  line explicitly instead of appending to whatever was there.
 - Removed committed local tool settings (`.claude/`) that contained credentials.
 - `import_alerts.py` no longer has a built-in Grafana password. Pass `--password` or
   set `GRAFANA_PASSWORD`; otherwise it prompts.

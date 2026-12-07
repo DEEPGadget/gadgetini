@@ -10,8 +10,7 @@ controller board mounted in the server.
 - Serves a web settings page, Grafana dashboards and email alerts
 
 **Contents:** [Architecture](#architecture) · [Components](#components) ·
-[Supported hardware](#supported-hardware) · [Getting started](#getting-started) ·
-[Repository layout](#repository-layout) · [Documentation](#documentation) ·
+[Getting started](#getting-started) · [Repository layout](#repository-layout) ·
 [Security notes](#security-notes) · [License](#license)
 
 ## Architecture
@@ -67,33 +66,32 @@ read them. Each box with a `.service` badge is a systemd unit.
 
 ### Installation and services · [src/configure](src/configure/README.md)
 
-- Setup scripts for the boot configuration, the USB network link, Redis and nginx.
-- systemd units for gadgetini and the host server.
-
-## Supported hardware
-
-| Part | Details |
-|---|---|
-| Servers | DeepGadget dg5W (NVIDIA GPU), dg5R (FuriosaAI RNGD NPU) |
-| Controller | ARM-based board (arm64), Debian 12 (bookworm)-based OS |
-| Control board (Gen3) | RS485 Modbus RTU. 12 PWM channels: pumps CH1–4, fans CH5–12. Tach, NTC, leak and level inputs |
-| Legacy sensor board (Gen1–2) | ADS1256 ADC. Sensors only, no pump or fan control |
-| Coolant sensors | Up to 4 NTC (inlet/outlet × 2 loops), leak, level. Flow is estimated from pump duty |
-| Air sensors | HDC302x, AHT20 or DHT11 (detected automatically) |
-| Display | 1.9" 320 × 170 ST7789 TFT (SPI) |
-| Host link | USB gadget Ethernet. gadgetini `fd12:3456:789a:1::2`, host `fd12:3456:789a:1::1` |
+- One install script for gadgetini and one for the host server. They set up the packages, boot
+  configuration, USB network link, Redis, nginx, Prometheus and the systemd units.
 
 ## Getting started
 
-The full steps are in [src/configure](src/configure/README.md). In short:
+On gadgetini (Debian 12-based OS, user `gadgetini`):
 
-1. **gadgetini**: clone to `/home/gadgetini/gadgetini`, run the boot and USB network scripts,
-   install the packages, set the model in `src/display/config.ini`, and enable the units.
-2. **Prometheus and Grafana**: add the exporter to Prometheus, then import the dashboard and alert
-   rules ([src/gui/grafana](src/gui/grafana/README.md#setup)).
-3. **Host server**: run `src/configure/daemons/host/install-services.sh` on the server.
-4. Open `http://<gadgetini-ip>/` for settings and `http://<gadgetini-ip>/dashboard` for the
-   dashboard.
+```bash
+git clone https://github.com/DEEPGadget/gadgetini.git /home/gadgetini/gadgetini
+cd /home/gadgetini/gadgetini
+sudo bash src/configure/gadgetini/install.sh dg5W      # or dg5R
+sudo reboot
+```
+
+On the host server, from a checkout of this repository:
+
+```bash
+sudo bash src/configure/host/install.sh
+```
+
+Then install Grafana and import the dashboard and alert rules
+([src/gui/grafana](src/gui/grafana/README.md#setup)). Open `http://<gadgetini-ip>/` for settings
+and `http://<gadgetini-ip>/dashboard` for the dashboard.
+
+What each script changes, the systemd units and the USB network are described in
+[src/configure](src/configure/README.md).
 
 ## Repository layout
 
@@ -103,26 +101,16 @@ The full steps are in [src/configure](src/configure/README.md). In short:
 | [`src/display/`](src/display/README.md) | TFT display program, model profiles, fonts |
 | [`src/gui/gadgetini-web/`](src/gui/gadgetini-web/README.md) | Web UI |
 | [`src/gui/grafana/`](src/gui/grafana/README.md) | Dashboards, alert rules, import and branding tools |
-| [`src/configure/`](src/configure/README.md) | Setup scripts, systemd units, nginx and Redis config |
+| [`src/configure/`](src/configure/README.md) | Install scripts and systemd units for gadgetini and the host |
 | `src/gui/gadgetini-cluster/` | Multi-node view (not installed by default) |
 | `src/util/` | `ggtntool.sh` command-line helper |
-| `docs/` | Cross-component reference (below) |
-
-## Documentation
-
-- [docs/redis-keys.md](docs/redis-keys.md): every Redis key, its unit and who writes it
-- [docs/thresholds.md](docs/thresholds.md): alert thresholds and fan-curve anchors
-- [CHANGELOG.md](CHANGELOG.md)
+| `docs/` | [Redis keys](docs/redis-keys.md), [alert thresholds](docs/thresholds.md) |
 
 ## Security notes
 
-gadgetini is meant for a trusted management network. Before deploying:
-
-- Change the default passwords of the gadgetini login account and the Grafana `admin` user.
-- The Web UI has no login, and it can change fan and pump settings and reboot gadgetini. Do not
-  expose it outside the management network.
-- `setup-redis.sh` turns off Redis protected mode so the host can write over the USB link. Redis
-  has no password, so keep port 6379 off untrusted networks.
+Redis has no password. `install.sh` makes it listen only on loopback and on the USB link to the
+host, so it cannot be reached from the management network
+([details](src/configure/README.md#redis-access)).
 
 ## License
 

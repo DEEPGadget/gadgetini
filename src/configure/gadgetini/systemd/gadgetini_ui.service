@@ -1,0 +1,17 @@
+[Unit]
+Description=gadgetini Web UI on :3001 (src/gui/gadgetini-web)
+# Start after the collector so the UI sees the control board state from the first request.
+Wants=redis-server.service
+After=network.target redis-server.service data_crawler.service
+
+[Service]
+Type=simple
+# Runs as root: the UI reboots the board, restarts Grafana, edits grafana.ini and
+# changes the IP address with nmcli.
+WorkingDirectory=/home/gadgetini/gadgetini/src/gui/gadgetini-web
+ExecStart=/usr/bin/npm start -- --port 3001
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -80,7 +80,7 @@ factory values from `pcb_defaults.yaml`.
 ## Host Crawler (`data_crawler_host.py`)
 
 Runs on the host server every second, as root, from `/opt/gadgetini/venv` (installed by
-[`src/configure/daemons/host/install-services.sh`](../configure/README.md#3-host-server)). It writes
+[`src/configure/host/install.sh`](../configure/README.md#2-host-server)). It writes
 to Redis at `fd12:3456:789a:1::2` (override with `GADGETINI_REDIS_HOST`).
 
 | Data | Source |

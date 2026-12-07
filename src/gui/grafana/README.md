@@ -32,8 +32,8 @@ alert limits, are listed in [docs/thresholds.md](../../../docs/thresholds.md).
 
 ## Setup
 
-Run these on gadgetini after Grafana and Prometheus are installed (see
-[src/configure](../../configure/README.md#2-prometheus-and-grafana)).
+Run these on gadgetini after Grafana is installed. Prometheus and its scrape job for the exporter
+are set up by [`src/configure/gadgetini/install.sh`](../../configure/README.md#1-gadgetini).
 
 1. Install the HTML panel plugin:
 

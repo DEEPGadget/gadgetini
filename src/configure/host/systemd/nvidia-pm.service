@@ -1,5 +1,5 @@
 [Unit]
-Description=Enable NVIDIA Persistence Mode
+Description=NVIDIA persistence mode (installed by gadgetini only when nvidia-smi exists)
 After=multi-user.target
 
 [Service]
