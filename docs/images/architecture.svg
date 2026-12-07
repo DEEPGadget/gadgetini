@@ -118,7 +118,6 @@
 <line x1="432" y1="756" x2="586" y2="756" stroke="#CBD5E1"/>
 <text x="434" y="778" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Air temperature</text>
 <text x="434" y="799" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Air humidity</text>
-<text x="434" y="820" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Vibration (dg5W)</text>
 <rect x="610" y="722" width="178" height="134" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>
 <text x="699.0" y="746" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">Front display</text>
 <line x1="622" y1="756" x2="776" y2="756" stroke="#CBD5E1"/>

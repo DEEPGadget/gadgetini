@@ -169,7 +169,7 @@ HX0 = [40, 230, 420, 610]
 hw(HX0[0], HY, HWD, HH, "Pumps & fans", ["Pump speed (PWM)", "Fan speed (PWM)", "Fan RPM (tachometer)"])
 hw(HX0[1], HY, HWD, HH, "Coolant sensors", ["Inlet temp. (cold side)", "Outlet temp. (hot side)", "Leak detection",
                                              "Coolant level"])
-hw(HX0[2], HY, HWD, HH, "Chassis sensors", ["Air temperature", "Air humidity", "Vibration (dg5W)"])
+hw(HX0[2], HY, HWD, HH, "Chassis sensors", ["Air temperature", "Air humidity"])
 hw(HX0[3], HY, HWD, HH, "Front display", ["Status screens", "Leak warning"])
 
 # Data Crawler <-> hardware: exits spread symmetrically about the crawler centre,
