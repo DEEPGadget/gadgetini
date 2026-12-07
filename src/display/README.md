@@ -82,7 +82,7 @@ create_fallback_viewers()
 ```
 
 The shipped models (`dg5W`, `dg5R`) implement the first two by loading `<model>.json`
-through `profile_loader.py`. `<model>_default.json` is the factory copy that
+through `profile_loader.py`. `<model>_default.json` is the default copy that
 `gadgetini_manager.py` restores from.
 
 ### JSON profile format
