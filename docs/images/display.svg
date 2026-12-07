@@ -102,8 +102,8 @@
 <rect x="306" y="630" width="728" height="34" rx="7" fill="#334155"/>
 <text x="670.0" y="653" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Viewers</text>
 <path d="M410.0,460 V516" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="427.2" y="480.0" width="57.599999999999994" height="20" rx="10" fill="#3B5B8C"/>
-<text x="456.0" y="494.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">draw()</text>
+<rect x="381.2" y="480.0" width="57.599999999999994" height="20" rx="10" fill="#3B5B8C"/>
+<text x="410.0" y="494.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">draw()</text>
 <rect x="30" y="716" width="1040" height="150" rx="14" fill="#E8EDF3"/>
 <text x="42" y="734" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="start">HW</text>
 <rect x="160" y="740" width="520" height="110" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>

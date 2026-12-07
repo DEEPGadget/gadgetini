@@ -91,8 +91,8 @@
 <path d="M720.0,244 V202" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M600,138.0 H564" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M720.0,410 V368" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="726.7" y="377.0" width="90.6" height="20" rx="10" fill="#3B5B8C"/>
-<text x="772.0" y="391.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">writes keys</text>
+<rect x="674.7" y="377.0" width="90.6" height="20" rx="10" fill="#3B5B8C"/>
+<text x="720.0" y="391.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">writes keys</text>
 <rect x="300" y="666" width="560" height="170" rx="14" fill="#E8EDF3"/>
 <text x="312" y="684" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="start">HW</text>
 <rect x="320" y="692" width="240" height="134" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>
@@ -109,11 +109,11 @@
 <text x="614" y="769" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Air humidity</text>
 <text x="614" y="790" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Legacy ADS1256 board</text>
 <path d="M440.0,628 V688" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrowS)"/>
-<rect x="378.2" y="654" width="123.6" height="20" rx="10" fill="#3B5B8C"/>
-<text x="440.0" y="668" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">RS485 Modbus RTU</text>
+<rect x="378.2" y="635.0" width="123.6" height="20" rx="10" fill="#3B5B8C"/>
+<text x="440.0" y="649.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">RS485 Modbus RTU</text>
 <path d="M720.0,692 V628" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="681.3" y="654" width="77.4" height="20" rx="10" fill="#3B5B8C"/>
-<text x="720.0" y="668" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">I2C · SPI</text>
+<rect x="681.3" y="635.0" width="77.4" height="20" rx="10" fill="#3B5B8C"/>
+<text x="720.0" y="649.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">I2C · SPI</text>
 <rect x="925" y="244" width="275" height="262" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
 <rect x="983.5" y="254" width="158.0" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
 <circle cx="995.5" cy="264" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
