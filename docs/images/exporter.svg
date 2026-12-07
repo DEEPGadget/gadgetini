@@ -80,14 +80,10 @@
 <text x="440.0" y="617" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Data Crawler</text>
 <path d="M280,532.0 H316" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M140.0,198 V250" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="101.3" y="216.0" width="77.4" height="20" rx="10" fill="#3B5B8C"/>
-<text x="140.0" y="230.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">fan curve</text>
 <path d="M262,202 V314 H596" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrowS)"/>
 <rect x="348.5" y="304" width="183.0" height="20" rx="10" fill="#3B5B8C"/>
 <text x="440.0" y="318" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">control_mode · manual PWM</text>
 <path d="M140,366 V416" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="78.2" y="383.0" width="123.6" height="20" rx="10" fill="#3B5B8C"/>
-<text x="140" y="397.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">reload on change</text>
 <path d="M720.0,254 V202" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M600,138.0 H564" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M720.0,420 V378" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
