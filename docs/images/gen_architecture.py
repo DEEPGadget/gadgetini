@@ -216,7 +216,7 @@ for i in range(3):
         add(f'<circle cx="{SX + SW - 32 - j * 14}" cy="{SY + 27 + i * 28}" r="3.2" '
             f'fill="{"#34D399" if j == 0 else "#9CA3AF"}"/>')
 path(f"M{HX + HWID / 2},{SY} L{HX + HWID / 2},{HTOP + HHGT + 4}")
-pill(HX + HWID / 2, (SY + HTOP + HHGT) / 2, "nvidia/furiosa-smi · sensors · ipmi", size=10.5)
+pill(HX + HWID / 2, (LAYER_Y + HTOP + HHGT) / 2, "nvidia/furiosa-smi · sensors · ipmi", size=10.5)
 
 # host -> Redis over the USB link (enters Redis from the right)
 uy = R2 + 60
