@@ -95,5 +95,9 @@ Lesser General Public License as published by the Free Software Foundation, eith
 the License, or (at your option) any later version. See [COPYING.LESSER](COPYING.LESSER) and
 [COPYING](COPYING).
 
+The license covers the source code only. The DeepGadget and gadgetini names and logos, including
+the logo files in this repository, are trademarks of MANYCORESOFT Co., Ltd. and are not licensed
+under the LGPL.
+
 Third-party components and their licenses are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

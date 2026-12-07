@@ -87,12 +87,8 @@
 <text x="675.0" y="581" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">display_main.py</text>
 <text x="675.0" y="600" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="middle">status screens · leak alert</text>
 <path d="M400.0,324 L400.0,362" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrowS)"/>
-<rect x="338.2" y="333.0" width="123.6" height="20" rx="10" fill="#3B5B8C"/>
-<text x="400.0" y="347.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">control · status</text>
 <path d="M140.0,366 L140.0,324" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M140.0,532 L140.0,490" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="112.1" y="499.0" width="55.8" height="20" rx="10" fill="#3B5B8C"/>
-<text x="140.0" y="513.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">scrape</text>
 <path d="M300,466 H270.0 V592.0 H244" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M400.0,532 L400.0,490" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M480,486 L480,509.0 L675.0,509.0 L675.0,528" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
