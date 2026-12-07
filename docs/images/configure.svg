@@ -17,11 +17,11 @@
 <text x="40" y="88" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="800" fill="#334155" text-anchor="start">Run once</text>
 <path d="M40,98 H814 L826,110 V210 H40 Z" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
 <path d="M814,98 V110 H826" fill="none" stroke="#475569" stroke-width="1.5"/>
-<text x="433.0" y="120" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">gadgetini/install.sh  [dg5W|dg5R]</text>
+<text x="433.0" y="120" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">gadgetini/install.sh</text>
 <text x="64" y="138" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">1. apt packages, Python dependencies</text>
 <text x="64" y="153" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">2. boot config: SPI1, UART, I2C, USB gadget</text>
 <text x="64" y="168" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">3. usb0 = fd12:3456:789a:1::2</text>
-<text x="64" y="183" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">4. Redis: loopback + USB link only</text>
+<text x="64" y="183" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">4. Redis: also listens on the USB link</text>
 <text x="64" y="198" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">5. Web UI build, nginx.conf</text>
 <text x="454" y="138" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">6. Prometheus scrape job :9003</text>
 <text x="454" y="153" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">7. grafana.sh: Grafana, dashboards, alerts</text>
