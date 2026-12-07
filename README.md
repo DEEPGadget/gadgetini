@@ -13,38 +13,7 @@ It runs on a Raspberry Pi 4 mounted in the server and does five things:
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph HOST["Host server (dg5W / dg5R)"]
-    HC["data_crawler_host.py<br/>CPU · GPU · NPU · NIC · NVMe · PCIe switch"]
-  end
-
-  subgraph PI["gadgetini — Raspberry Pi 4"]
-    DC["data_crawler.py<br/>sensor collector + fan curve"]
-    R[("Redis :6379")]
-    EX["sensor_exporter.py :9003"]
-    PR["Prometheus :9090"]
-    GF["Grafana :3000"]
-    TFT["display_main.py<br/>TFT display"]
-    UI["Web UI (Next.js) :3001"]
-    NG["nginx :80"]
-  end
-
-  PCB["PCB control board<br/>pumps · fans · coolant sensors"]
-  ADS["ADS1256 ADC<br/>legacy hw"]
-  ENV["HDC302x / AHT20 / DHT11<br/>MPU6050"]
-
-  HC -- "USB network, IPv6" --> R
-  PCB <-- "Modbus RTU / RS485" --> DC
-  ADS -- SPI --> DC
-  ENV -- "I2C / GPIO" --> DC
-  DC --> R
-  R --> EX --> PR --> GF
-  R --> TFT
-  UI <-- "control mode, manual PWM" --> R
-  NG -- "/" --> UI
-  NG -- "/dashboard" --> GF
-```
+![gadgetini architecture](docs/images/architecture.svg)
 
 ### Sensor backend detection
 

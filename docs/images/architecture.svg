@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.12"/>
+  </filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#3B5B8C"/>
+  </marker>
+  <marker id="arrowS" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M10,0 L0,5 L10,10 z" fill="#3B5B8C"/>
+  </marker>
+</defs>
+<rect width="1240" height="800" rx="24" fill="#F3F4F6"/>
+<rect x="20" y="20" width="790" height="760" rx="22" fill="#FFFFFF" fill-opacity="0.72" stroke="#E5E7EB"/>
+<rect x="38" y="36" width="241.2" height="32" rx="8" fill="#4B5563"/>
+<text x="158.6" y="57" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">gadgetini · Raspberry Pi 4</text>
+<rect x="840" y="20" width="380" height="760" rx="22" fill="#FFFFFF" fill-opacity="0.72" stroke="#E5E7EB"/>
+<rect x="858" y="36" width="232.99999999999997" height="32" rx="8" fill="#4B5563"/>
+<text x="974.5" y="57" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Host server · dg5W / dg5R</text>
+<rect x="50" y="80" width="210" height="110" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="56" y="150" width="198" height="34" rx="7" fill="#E6522C"/>
+<text x="155.0" y="173.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Prometheus</text>
+<text x="155.0" y="113.66666666666667" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">:9090</text>
+<text x="155.0" y="134.33333333333334" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">time-series store</text>
+<rect x="310" y="80" width="210" height="110" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="316" y="150" width="198" height="34" rx="7" fill="#F2902F"/>
+<text x="415.0" y="173.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Grafana</text>
+<text x="415.0" y="113.66666666666667" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">:3000</text>
+<text x="415.0" y="134.33333333333334" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">dashboards · alerts</text>
+<rect x="570" y="80" width="210" height="110" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="576" y="150" width="198" height="34" rx="7" fill="#0B8A3E"/>
+<text x="675.0" y="173.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">nginx</text>
+<text x="675.0" y="113.66666666666667" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">:80</text>
+<text x="675.0" y="134.33333333333334" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">/ → Web UI · /dashboard → Grafana</text>
+<rect x="50" y="255" width="210" height="110" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="56" y="325" width="198" height="34" rx="7" fill="#5DBB63"/>
+<text x="155.0" y="348.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Exporter</text>
+<text x="155.0" y="288.6666666666667" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">sensor_exporter.py</text>
+<text x="155.0" y="309.3333333333333" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">:9003 /metrics</text>
+<rect x="310" y="255" width="210" height="110" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="316" y="325" width="198" height="34" rx="7" fill="#D82C20"/>
+<text x="415.0" y="348.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Redis</text>
+<text x="415.0" y="288.6666666666667" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">:6379</text>
+<text x="415.0" y="309.3333333333333" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">in-memory sensor cache</text>
+<rect x="570" y="255" width="210" height="110" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="576" y="325" width="198" height="34" rx="7" fill="#1F2937"/>
+<text x="675.0" y="348.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Web UI</text>
+<text x="675.0" y="288.6666666666667" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">gadgetini-web</text>
+<text x="675.0" y="309.3333333333333" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">Next.js :3001 · settings</text>
+<rect x="50" y="430" width="210" height="110" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="56" y="500" width="198" height="34" rx="7" fill="#5DBB63"/>
+<text x="155.0" y="523.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Display</text>
+<text x="155.0" y="463.6666666666667" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">display_main.py</text>
+<text x="155.0" y="484.3333333333333" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">rotating viewers · leak alert</text>
+<rect x="310" y="430" width="210" height="110" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="316" y="500" width="198" height="34" rx="7" fill="#5DBB63"/>
+<text x="415.0" y="523.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Data Crawler</text>
+<text x="415.0" y="463.6666666666667" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">data_crawler.py</text>
+<text x="415.0" y="484.3333333333333" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">auto-detect backend · fan curve</text>
+<line x1="40" y1="602" x2="790" y2="602" stroke="#D1D5DB" stroke-dasharray="4 4"/>
+<text x="48" y="594" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">attached hardware</text>
+<rect x="80" y="640" width="150" height="78" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="155.0" y="676.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">TFT LCD</text>
+<text x="155.0" y="694.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="middle">ST7789 1.9" 320×170</text>
+<rect x="280" y="640" width="150" height="78" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="355.0" y="676.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">PCB control board</text>
+<text x="355.0" y="694.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="middle">pumps · fans · NTC · leak</text>
+<rect x="455" y="640" width="150" height="78" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="530.0" y="676.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">ADS1256 ADC</text>
+<text x="530.0" y="694.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="middle">legacy Gen1–2</text>
+<rect x="630" y="640" width="150" height="78" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="705.0" y="676.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">Env sensors</text>
+<text x="705.0" y="694.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" fill="#64748B" text-anchor="middle">HDC302x/AHT20/DHT11</text>
+<path d="M310,310.0 L264,310.0" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M155.0,255 L155.0,194" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="115.5" y="212" width="79.0" height="20" rx="10" fill="#3B5B8C"/>
+<text x="155.0" y="226.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">HTTP pull</text>
+<path d="M260,135.0 L306,135.0" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M570,135.0 L524,135.0" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M675.0,190 L675.0,251" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M566,310.0 L524,310.0" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrowS)"/>
+<path d="M415.0,430 L415.0,369" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M340,365 L340,397 L155.0,397 L155.0,426" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M155.0,540 L155.0,636" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="166.5" y="559" width="37.0" height="20" rx="10" fill="#3B5B8C"/>
+<text x="185.0" y="573.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">SPI</text>
+<path d="M415.0,585 L415.0,544" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M355,585 L705,585" stroke="#3B5B8C" stroke-width="3" fill="none"/>
+<circle cx="415.0" cy="585" r="4.5" fill="#3B5B8C"/>
+<path d="M355,585 L355,636" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrowS)"/>
+<rect x="302.45454545454544" y="601.5" width="105.0909090909091" height="20" rx="10" fill="#64748B"/>
+<text x="355" y="616.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle">RS485 · Modbus</text>
+<path d="M530,585 L530,636" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="512.4545454545455" y="601.5" width="35.09090909090909" height="20" rx="10" fill="#64748B"/>
+<text x="530" y="616.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle">SPI</text>
+<path d="M705,585 L705,636" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="665.1818181818182" y="601.5" width="79.63636363636363" height="20" rx="10" fill="#64748B"/>
+<text x="705" y="616.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle">I²C / GPIO</text>
+<rect x="870" y="230" width="320" height="250" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<text x="1030.0" y="263" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">data_crawler_host.py</text>
+<text x="1030.0" y="283" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">every 1 s, as data_crawler.service</text>
+<rect x="890" y="303" width="135" height="24" rx="6" fill="#2F6E9E"/>
+<text x="957.5" y="319.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">CPU · power</text>
+<rect x="1035" y="303" width="135" height="24" rx="6" fill="#2F6E9E"/>
+<text x="1102.5" y="319.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Memory</text>
+<rect x="890" y="333" width="135" height="24" rx="6" fill="#E58E1A"/>
+<text x="957.5" y="349.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">NVIDIA GPU</text>
+<rect x="1035" y="333" width="135" height="24" rx="6" fill="#E58E1A"/>
+<text x="1102.5" y="349.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">FuriosaAI NPU</text>
+<rect x="890" y="363" width="135" height="24" rx="6" fill="#7C3AED"/>
+<text x="957.5" y="379.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">NIC · InfiniBand</text>
+<rect x="1035" y="363" width="135" height="24" rx="6" fill="#0F766E"/>
+<text x="1102.5" y="379.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">NVMe</text>
+<rect x="890" y="393" width="135" height="24" rx="6" fill="#0F766E"/>
+<text x="957.5" y="409.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">PCIe switch</text>
+<rect x="876" y="440" width="308" height="34" rx="7" fill="#5DBB63"/>
+<text x="1030.0" y="463" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Host Crawler</text>
+<rect x="910" y="560" width="240" height="150" rx="12" fill="#1F2937" filter="url(#shadow)"/>
+<rect x="930" y="578" width="200" height="14" rx="3" fill="#374151"/>
+<circle cx="1110" cy="585" r="2.5" fill="#34D399"/>
+<circle cx="1098" cy="585" r="2.5" fill="#6B7280"/>
+<circle cx="1086" cy="585" r="2.5" fill="#6B7280"/>
+<circle cx="1074" cy="585" r="2.5" fill="#6B7280"/>
+<circle cx="1062" cy="585" r="2.5" fill="#6B7280"/>
+<circle cx="1050" cy="585" r="2.5" fill="#6B7280"/>
+<rect x="930" y="600" width="200" height="14" rx="3" fill="#374151"/>
+<circle cx="1110" cy="607" r="2.5" fill="#34D399"/>
+<circle cx="1098" cy="607" r="2.5" fill="#6B7280"/>
+<circle cx="1086" cy="607" r="2.5" fill="#6B7280"/>
+<circle cx="1074" cy="607" r="2.5" fill="#6B7280"/>
+<circle cx="1062" cy="607" r="2.5" fill="#6B7280"/>
+<circle cx="1050" cy="607" r="2.5" fill="#6B7280"/>
+<rect x="930" y="622" width="200" height="14" rx="3" fill="#374151"/>
+<circle cx="1110" cy="629" r="2.5" fill="#34D399"/>
+<circle cx="1098" cy="629" r="2.5" fill="#6B7280"/>
+<circle cx="1086" cy="629" r="2.5" fill="#6B7280"/>
+<circle cx="1074" cy="629" r="2.5" fill="#6B7280"/>
+<circle cx="1062" cy="629" r="2.5" fill="#6B7280"/>
+<circle cx="1050" cy="629" r="2.5" fill="#6B7280"/>
+<rect x="930" y="644" width="200" height="14" rx="3" fill="#374151"/>
+<circle cx="1110" cy="651" r="2.5" fill="#34D399"/>
+<circle cx="1098" cy="651" r="2.5" fill="#6B7280"/>
+<circle cx="1086" cy="651" r="2.5" fill="#6B7280"/>
+<circle cx="1074" cy="651" r="2.5" fill="#6B7280"/>
+<circle cx="1062" cy="651" r="2.5" fill="#6B7280"/>
+<circle cx="1050" cy="651" r="2.5" fill="#6B7280"/>
+<rect x="910" y="676" width="240" height="34" rx="0" fill="#38BDF8"/>
+<rect x="910" y="676" width="240" height="34" rx="12" fill="#38BDF8"/>
+<text x="1030.0" y="699" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A" text-anchor="middle">dg5W / dg5R</text>
+<path d="M1030.0,560 L1030.0,484" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="952.0" y="509.0" width="156.0" height="20" rx="10" fill="#3B5B8C"/>
+<text x="1030.0" y="523.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">smi · sensors · ipmi</text>
+<path d="M870,395 L480,395 L480,369" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="629.0" y="384" width="142.0" height="20" rx="10" fill="#3B5B8C"/>
+<text x="700" y="398.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">USB network · IPv6</text>
+</svg>
