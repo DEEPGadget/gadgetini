@@ -5,7 +5,7 @@ Edit the layout here and regenerate; the SVG is the committed output.
 """
 import sys
 
-W, H = 1240, 870
+W, H = 1240, 960
 F = "Segoe UI, Helvetica Neue, Arial, sans-serif"
 MONO = "Consolas, SFMono-Regular, Menlo, monospace"
 LINE = "#3B5B8C"
@@ -78,39 +78,50 @@ add('''<defs>
   <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
     <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.12"/>
   </filter>
-  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto">
     <path d="M0,0 L10,5 L0,10 z" fill="#3B5B8C"/>
   </marker>
-  <marker id="arrowS" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+  <marker id="arrowS" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto">
     <path d="M10,0 L0,5 L10,10 z" fill="#3B5B8C"/>
   </marker>
 </defs>''')
 add(f'<rect width="{W}" height="{H}" rx="24" fill="#F3F4F6"/>')
 
-panel(20, 20, 790, 830, "gadgetini · Raspberry Pi 4")
-panel(840, 20, 380, 830, "Host server · dg5W / dg5R")
+panel(20, 20, 790, 920, "gadgetini · Raspberry Pi 4")
+panel(840, 20, 380, 920, "Host server · dg5W / dg5R")
 
 # grid
 CW, CH = 200, 120
 A, B, C = 40, 300, 575
-R1, R2, R3 = 130, 320, 510
+R1, R2, R3 = 222, 412, 602
 cx = {A: A + CW / 2, B: B + CW / 2, C: C + CW / 2}
 WEB_X, WEB_W = B, C + CW - B
 
-# ── end user → Web UI ─────────────────────────────────────────────────
-ux = WEB_X + WEB_W / 2
-px, py = ux - 120, 72
-add(f'<circle cx="{px}" cy="{py - 9}" r="9" fill="#374151"/>')
-add(f'<path d="M{px-15},{py+18} Q{px-15},{py+2} {px},{py+2} Q{px+15},{py+2} {px+15},{py+18} Z" fill="#374151"/>')
-text(px + 26, py + 4, "end user", size=12, weight=600, fill="#374151", anchor="start")
-pill(ux + 55, py + 2, "http://[gadgetini IP]", fill="#1F2937", size=12)
-path(f"M{ux},{py + 22} L{ux},{R1 - 4}")
+# ── browser: the two URLs an operator opens ──────────────────────────
+BX, BY, BW, BH = A, 78, C + CW - A, 104
+add(f'<rect x="{BX}" y="{BY}" width="{BW}" height="{BH}" rx="10" fill="#FFFFFF" stroke="#CBD5E1" '
+    f'filter="url(#shadow)"/>')
+add(f'<path d="M{BX},{BY + 26} V{BY + 10} Q{BX},{BY} {BX + 10},{BY} H{BX + BW - 10} Q{BX + BW},{BY} '
+    f'{BX + BW},{BY + 10} V{BY + 26} Z" fill="#E5E7EB"/>')
+for i, col in enumerate(("#F87171", "#FBBF24", "#34D399")):
+    add(f'<circle cx="{BX + 16 + i * 15}" cy="{BY + 13}" r="4.5" fill="{col}"/>')
+text(BX + 70, BY + 17.5, "web browser", size=12, weight=600, fill="#6B7280", anchor="start")
+
+
+def url_row(y, label, color, url):
+    add(f'<rect x="{BX + 14}" y="{y}" width="{BW - 28}" height="28" rx="14" fill="#F1F5F9" stroke="#E2E8F0"/>')
+    add(f'<rect x="{BX + 18}" y="{y + 4}" width="92" height="20" rx="10" fill="{color}"/>')
+    text(BX + 64, y + 18, label, size=11.5, weight=700, fill="#FFFFFF")
+    text(BX + 124, y + 19, url, size=13.5, weight=600, fill="#111827", anchor="start", family=MONO)
+
+
+url_row(BY + 34, "Settings", "#1F2937", "http://[gadgetini IP]")
+url_row(BY + 68, "Dashboard", "#F2902F", "http://[gadgetini IP]/dashboard")
 
 # ── row 1: Grafana, Web UI ────────────────────────────────────────────
 card(A, R1, CW, CH, "Grafana", "#F2902F", "grafana-server.service", ":3000", "dashboards · alert rules")
 card(WEB_X, R1, WEB_W, CH, "Web UI", "#1F2937", "gadgetini_ui.service  ·  nginx.service",
-     "http://[gadgetini IP]", "nginx :80 → Next.js :3001  ·  settings · fan & pump control · alerts",
-     line1_size=16)
+     "nginx :80 → Next.js :3001", "settings · fan & pump control · display · email alerts")
 
 # ── row 2: Prometheus, Redis ──────────────────────────────────────────
 card(A, R2, CW, CH, "Prometheus", "#E6522C", "prometheus.service", ":9090", "metrics store")
@@ -124,14 +135,14 @@ card(C, R3, CW, CH, "Display", GREEN, "display_pannel.service", "display_main.py
 # ── connectors (Pi) ───────────────────────────────────────────────────
 g1, g2 = R1 + CH + (R2 - R1 - CH) / 2, R2 + CH + (R3 - R2 - CH) / 2  # row-gap centre lines
 
-# Web UI -> Grafana ("Open dashboard" button, http://[IP]/dashboard)
-path(f"M{WEB_X},{R1 + 78} L{A + CW + 4},{R1 + 78}")
-pill((A + CW + WEB_X) / 2, R1 - 14, "/dashboard", size=10.5)
-add(f'<path d="M{(A + CW + WEB_X) / 2},{R1 - 4} L{(A + CW + WEB_X) / 2},{R1 + 70}" stroke="#94A3B8" '
-    f'stroke-width="1.5" stroke-dasharray="3 3"/>')
+# browser -> Web UI (Settings URL), browser -> Grafana (Dashboard URL, via nginx /dashboard)
+path(f"M{WEB_X + WEB_W / 2},{BY + BH} L{WEB_X + WEB_W / 2},{R1 - 4}")
+path(f"M{cx[A]},{BY + BH} L{cx[A]},{R1 - 4}")
+pill(cx[A], (BY + BH + R1) / 2, "/dashboard", fill="#F2902F", size=10.5)
+pill(WEB_X + WEB_W / 2, (BY + BH + R1) / 2, "/", fill="#1F2937", size=10.5)
 # Web UI <-> Redis
 path(f"M{cx[B]},{R1 + CH + 4} L{cx[B]},{R2 - 4}", start=True)
-pill(cx[B] + 62, g1, "control · status")
+pill(cx[B] + 82, g1, "control · status")
 # Prometheus -> Grafana
 path(f"M{cx[A]},{R2} L{cx[A]},{R1 + CH + 4}")
 # Exporter -> Prometheus (scrape)
@@ -145,7 +156,7 @@ path(f"M{cx[B]},{R3} L{cx[B]},{R2 + CH + 4}")
 path(f"M{B + 180},{R2 + CH} L{B + 180},{g2} L{cx[C]},{g2} L{cx[C]},{R3 - 4}")
 
 # ── attached hardware: what is sensed / driven ────────────────────────
-HY, HH = 715, 82
+HY, HH = 807, 82
 add(f'<line x1="40" y1="{HY - 22}" x2="790" y2="{HY - 22}" stroke="#D1D5DB" stroke-dasharray="4 4"/>')
 text(530, HY - 30, "attached hardware", size=12, weight=600, fill="#6B7280", anchor="start")
 hw(40, HY, 165, HH, "Pumps & fans", "PWM drive · fan RPM")
@@ -163,7 +174,7 @@ path(f"M494,{HY} L494,{bus_y + 4}")                   # chassis: sensed
 path(f"M{cx[C]},{R3 + CH} L{cx[C]},{HY - 4}")         # display -> screen
 
 # ── host side ─────────────────────────────────────────────────────────
-HX, HWID, HTOP, HHGT = 870, 320, 300, 265
+HX, HWID, HTOP, HHGT = 870, 320, 390, 265
 add(f'<rect x="{HX}" y="{HTOP}" width="{HWID}" height="{HHGT}" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>')
 service_badge(HX + HWID / 2, HTOP + 20, "data_crawler.service")
 text(HX + HWID / 2, HTOP + 49, "data_crawler_host.py", size=14, weight=700, fill="#111827", family=MONO)
@@ -179,7 +190,7 @@ add(f'<rect x="{HX + 6}" y="{HTOP + HHGT - 40}" width="{HWID - 12}" height="34" 
 text(HX + HWID / 2, HTOP + HHGT - 17, "Host Crawler", size=15, weight=700, fill="#FFFFFF")
 
 # server
-SY = 655
+SY = 745
 add(f'<rect x="{HX + 40}" y="{SY}" width="{HWID - 80}" height="150" rx="12" fill="#1F2937" filter="url(#shadow)"/>')
 for i in range(4):
     add(f'<rect x="{HX + 60}" y="{SY + 18 + i * 22}" width="{HWID - 120}" height="14" rx="3" fill="#374151"/>')
@@ -197,10 +208,10 @@ path(f"M{HX},{uy} L{B + CW + 4},{uy}")
 pill((B + CW + C + CW) / 2 + 20, uy, "USB network · IPv6")
 
 # ── legend ────────────────────────────────────────────────────────────
-service_badge(150, 830, "name.service")
-text(222, 834, "= systemd service", size=12, fill="#4B5563", anchor="start")
-add(f'<rect x="372" y="822" width="26" height="16" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="4 3"/>')
-text(406, 834, "= hardware attached to the Pi", size=12, fill="#4B5563", anchor="start")
+service_badge(150, 922, "name.service")
+text(222, 926, "= systemd service", size=12, fill="#4B5563", anchor="start")
+add(f'<rect x="372" y="914" width="26" height="16" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="4 3"/>')
+text(406, 926, "= hardware attached to the Pi", size=12, fill="#4B5563", anchor="start")
 
 add("</svg>")
 open(sys.argv[1], "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
