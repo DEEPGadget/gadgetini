@@ -71,48 +71,7 @@ read them. Each box with a `.service` badge is a systemd unit.
 
 ## Getting started
 
-gadgetini ships installed and configured, with its IP address set as agreed with the customer.
-The user manuals describe each screen in detail; this is the short version.
-
-### 1. Network
-
-Connect the gadgetini LAN port (front of the server) to a network that the user PC can reach.
-The current IP address is shown at the bottom right of the front TFT display.
-
-| Setup | Requirements |
-|---|---|
-| DHCP (recommended) | gadgetini in DHCP mode, on a LAN with a DHCP server. A plain L2 switch has none |
-| Static IP, through a switch | Static addresses in the same subnet on gadgetini and the PC |
-| Static IP, direct cable | gadgetini cabled straight to the PC; static addresses in the same subnet |
-| Another network | A routed path from the PC to gadgetini; may need network changes |
-
-The address mode (DHCP or static) is changed in the Web UI (**System → Network Mode**).
-
-### 2. Web UI: `http://<gadgetini-ip>/`
-
-| Panel | Settings |
-|---|---|
-| Header | Software version, English / Korean, reboot |
-| System | Current IP, server model (dg5R / dg5W), **Open Dashboard**, network mode (DHCP / static) |
-| Email Alert | SMTP server for alert emails |
-| LCD Control | Display on/off, orientation, screen rotation time, device counts (GPU, CPU, NVMe), which screens are shown |
-| Control Board | Board status, Auto / Manual mode, current pump and fan duty, manual PWM, fan curve |
-
-In **Auto** mode the fans follow the fan curve: each source (coolant outlet, chassis temperature)
-asks for a duty between its idle and warning temperatures, and the highest one is applied
-(the PCIe switch is a third source on servers that have a switch board).
-
-### 3. Dashboard: `http://<gadgetini-ip>/dashboard`
-
-| Row | Shows |
-|---|---|
-| System Summary | Overall state as a background colour (green / yellow / red), and the active alerts |
-| Detailed | Cooling Health (coolant loop diagram and sensors), Compute Health (AI processors, CPUs, memory), Network Health (link status, InfiniBand NIC temperature) |
-| History | The last 24 hours, with warning and critical periods marked |
-
-The colours and alert limits follow the [thresholds](src/gui/grafana/README.md#thresholds).
-
-To build a new gadgetini or reinstall one, see [src/configure](src/configure/README.md).
+TBD
 
 ## Repository layout
 

@@ -30,11 +30,11 @@ function el(id){return htmlNode.querySelector('#'+id);}
 function setV(id,text,cls){const e=el(id);if(!e)return;e.textContent=text;e.className='vl '+(cls||'normal');}
 function evalInlet(v){if(v===undefined)return'normal';if(v>45||v<18)return'critical';if(v>40||v<22)return'warning';return'normal';}
 function evalChasT(v){if(v===undefined)return'normal';if(v>40)return'critical';if(v>35)return'warning';return'normal';}
-function evalChasH(v){if(v===undefined)return'normal';if(v>80)return'critical';if(v>60)return'warning';return'normal';}
+function evalChasH(v){if(v===undefined)return'normal';if(v>80||v<10)return'critical';if(v>60)return'warning';return'normal';}
 function evalGpuT(v){if(v===undefined)return'normal';if(v>90)return'critical';if(v>75)return'warning';return'normal';}
 function evalCpuT(v){if(v===undefined)return'normal';if(v>95)return'critical';if(v>85)return'warning';return'normal';}
-function evalIbTemp(v){if(v===undefined)return'normal';if(v>=115)return'critical';if(v>=105)return'warning';return'normal';}
-function evalMemAvail(total,avail){if(!total||!avail)return'normal';const p=avail/total*100;if(p<5)return'critical';if(p<20)return'warning';return'normal';}
+function evalIbTemp(v){if(v===undefined)return'normal';if(v>115)return'critical';if(v>105)return'warning';return'normal';}
+function evalMemAvail(total,avail){if(!total||!avail)return'normal';const p=avail/total*100;if(p<10)return'critical';if(p<20)return'warning';return'normal';}
 const sts=[];
 const i1=m['cooling_inlet1_temp'];
 const lv=m['cooling_level_full'],lk=m['cooling_leak_detected'];

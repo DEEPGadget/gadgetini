@@ -32,28 +32,32 @@ alert limits, are listed under [Thresholds](#thresholds).
 
 ## Thresholds
 
-These are the Normal / Warning / Critical bands that the dashboards colour by and the alert
-rules use. The fan curve in `src/exporter/pcb_config.yaml` uses the
-same values as anchors.
+One set of Normal / Warning / Critical bands is used everywhere: the colours of the HTML panels,
+the threshold lines of the history graphs, and the alert rules (the **Alert** column; every alert
+fires at the Critical band, except coolant level). The fan curve in `src/exporter/pcb_config.yaml` uses the same values
+as anchors. Change a value in all of them together.
 
-| Item | Normal | Warning | Critical |
-|---|---|---|---|
-| Coolant Temperature - Inlet 1/2 (°C) | 22–40°C | 41–45°C / 18–21°C (ASHRAE dew point path reference required) | >45°C / <18°C |
-| Coolant Temperature - Outlet 1/2 (°C) [pg25 managed temp] | ≤60°C | 60–65°C / 18–21°C | >65°C / <18°C |
-| Coolant Delta Value 1/2 (°C) | ≤15°C | 15–20°C | >20°C |
-| Coolant Level | HIGH | MIDDLE | - |
-| Coolant Leakage | NORMAL | - | LEAKED (sustained 20s) |
-| Chassis Temperature (°C) | ≤35°C | 35–40°C | >40°C |
-| Chassis Humidity (%) | 10–60% | 60–80% | >80% |
-| Multi AI Processors - Temperature (°C) | ≤75°C | 75–90°C | >90°C |
-| Multi AI Processors - Memory Utilization (%) | 0–100% | - | - |
-| Multi AI Processors - Core Utilization (%) | 0–100% | - | - |
-| Multi CPUs - Temperature (°C) | ≤85°C | 86–95°C | >95°C |
-| Multi CPUs - Core Utilization (%) | 0–100% | - | - |
-| Available Memory (%) | ≥20% | 10–19% | <10% |
-| Network – Link Status | UP (green) / DOWN (red) | - | - |
-| Network - Infiniband NIC chipset temperature (°C) | ≤105°C | 105–115°C | >115°C |
-| Server - alive status | Online (green) / Offline (red) | - | - |
+| Item | Normal | Warning | Critical | Alert |
+|---|---|---|---|---|
+| Coolant inlet 1/2 temperature | 22–40°C | 40–45°C / 18–22°C (dew point reference still required) | >45°C / <18°C | >45°C |
+| Coolant outlet 1/2 temperature | ≤60°C | 60–65°C / 18–22°C | >65°C / <18°C | >65°C |
+| Coolant ΔT 1/2 | ≤15°C | 15–20°C | >20°C | >20°C |
+| Coolant level | HIGH | MIDDLE | – | MIDDLE |
+| Coolant leak | NORMAL | – | LEAKED | LEAKED for 20 s |
+| Coolant flow (estimated, dg5R) | ≥5 L/min | 3–5 L/min | <3 L/min | – |
+| Fan speed (dg5R) | ≥300 RPM | <300 RPM | – | – |
+| Chassis temperature | ≤35°C | 35–40°C | >40°C | >40°C |
+| Chassis humidity | 10–60% | 60–80% | >80% / <10% | >80% / <10% |
+| AI processor temperature | ≤75°C | 75–90°C | >90°C | >90°C |
+| AI processor power (graph) | <600 W | 600–700 W | ≥700 W | – |
+| CPU temperature | ≤85°C | 85–95°C | >95°C | >95°C |
+| CPU power (graph) | <250 W | 250–300 W | ≥300 W | – |
+| Available memory | ≥20% | 10–20% | <10% | <10% |
+| NVMe temperature (graph) | <60°C | 60–75°C | ≥75°C | – |
+| InfiniBand NIC chip temperature | ≤105°C | 105–115°C | >115°C | >115°C |
+| Network link, server alive | UP / Online (green) | – | DOWN / Offline (red) | – |
+
+Utilisation values (AI processor memory and core, CPU core) are shown without bands.
 
 ### Coolant leak alert
 
@@ -75,7 +79,7 @@ so they are never the binding constraint on the cooling curve.
 
 The low-side bounds (`<18°C`, and the 18–21°C warning band) are a condensation concern,
 not a part limit: they need a dew-point reference, which is still outstanding — see the
-`ASHRAE dew point path reference required` note on the inlet row.
+dew point note on the inlet row.
 
 These ceilings are consumed as the `max_temp` fan-curve anchors in
 `src/exporter/pcb_config.yaml` (factory values in `src/exporter/pcb_defaults.yaml`).

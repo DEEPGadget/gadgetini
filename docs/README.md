@@ -13,7 +13,7 @@ All documents of this repository, by topic. Diagrams are in [images/](images/).
 
 | Document | Contents |
 |---|---|
-| [Data Crawler, Host Crawler, Exporter](../src/exporter/README.md) | Sensor collection, fan curve, `pcb_config.yaml`, host telemetry, Prometheus endpoint, tests with fake data |
+| [Data Crawler, Host Crawler, Exporter](../src/exporter/README.md) | Sensor collection, fan curve, `pcb_config.yaml`, host telemetry, Prometheus endpoint, Redis keys, tests with fake data |
 | [Display](../src/display/README.md) | TFT screens, model profiles, `config.ini`, screen layout |
 | [Web UI](../src/gui/gadgetini-web/README.md) | Settings page, API routes, build |
 | [Grafana](../src/gui/grafana/README.md) | Dashboards, thresholds, alert rules, setup, editing the HTML panels |
@@ -23,7 +23,7 @@ All documents of this repository, by topic. Diagrams are in [images/](images/).
 
 | Document | Contents |
 |---|---|
-| [Redis keys](../src/exporter/redis-keys.md) | Every key and which component writes it |
+| [Redis keys](../src/exporter/README.md#redis-keys) | Every key and which component writes it |
 | [Thresholds](../src/gui/grafana/README.md#thresholds) | Normal / Warning / Critical bands shared by the dashboards, alerts and fan curve |
 | [Third-party notices](../THIRD_PARTY_NOTICES.md) | Licenses of bundled and used components |
 

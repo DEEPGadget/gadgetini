@@ -40,8 +40,12 @@ First stable release.
 - Version unified to `1.0.0` in `src/display/config.ini` and the web UI.
 - Documentation reorganised: the top README gives the overview and a user-level getting
   started, and each component folder has its own README with a diagram. `docs/README.md`
-  indexes every document, and all diagrams are in `docs/images/`. The Redis key list moved to
-  `src/exporter/redis-keys.md` and the thresholds into the Grafana README. Removed placeholder and duplicate READMEs.
+  indexes every document, and all diagrams are in `docs/images/`. The Redis key list moved into
+  the exporter README and the thresholds into the Grafana README. Removed placeholder and duplicate READMEs.
+- Grafana thresholds unified between the HTML panels, the history graphs and the alert rules:
+  chassis temperature warning 35°C / critical 40°C on the graphs too, humidity critical also
+  below 10% (alert included), memory critical below 10% on the panels, coolant low-side bands
+  on the graphs, InfiniBand NIC bands exclusive (>105 / >115°C) as in the alert.
 - `src/exporter/requirements.txt` now lists `pymodbus`, `pyserial` and `PyYAML`.
 - Installation: one re-runnable script per side, `src/configure/gadgetini/install.sh` and
   `src/configure/host/install.sh`. They replace the separate USB, Redis and host setup scripts.
