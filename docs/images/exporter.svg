@@ -91,8 +91,6 @@
 <path d="M720.0,254 V202" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M600,138.0 H564" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M720.0,420 V378" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="674.7" y="387.0" width="90.6" height="20" rx="10" fill="#3B5B8C"/>
-<text x="720.0" y="401.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">writes keys</text>
 <rect x="300" y="694" width="560" height="170" rx="14" fill="#E8EDF3"/>
 <text x="312" y="712" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="start">HW</text>
 <rect x="320" y="720" width="240" height="134" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>
@@ -137,8 +135,6 @@
 <rect x="931" y="476" width="263" height="34" rx="7" fill="#5DBB63"/>
 <text x="1062.5" y="499" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Host Crawler</text>
 <path d="M925,314 H844" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="863.6" y="304" width="37.8" height="20" rx="10" fill="#3B5B8C"/>
-<text x="882.5" y="318" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">USB</text>
 <rect x="917" y="694" width="291" height="170" rx="14" fill="#E8EDF3"/>
 <text x="929" y="712" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="start">HW</text>
 <g transform="translate(950,720) scale(0.85)">
