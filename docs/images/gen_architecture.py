@@ -5,7 +5,7 @@ Edit the layout here and regenerate; the SVG is the committed output.
 """
 import sys
 
-W, H = 1240, 1055
+W, H = 1225, 950
 F = "Segoe UI, Helvetica Neue, Arial, sans-serif"
 MONO = "Consolas, SFMono-Regular, Menlo, monospace"
 LINE = "#3B5B8C"
@@ -90,13 +90,14 @@ add('''<defs>
 </defs>''')
 add(f'<rect width="{W}" height="{H}" rx="24" fill="#F3F4F6"/>')
 
-panel(20, 20, 790, 985, "gadgetini")
-panel(840, 20, 380, 985, "Host server")
+panel(20, 20, 790, 880, "gadgetini")
+HPX, HPW, HPY = 840, 362, 300
+panel(HPX, HPY, HPW, 900 - HPY, "Host server")
 
 # grid
 CW, CH = 200, 120
 A, B, C = 40, 300, 575
-R1, R2, R3 = 222, 412, 602
+R1, R2, R3 = 214, 380, 546
 cx = {A: A + CW / 2, B: B + CW / 2, C: C + CW / 2}
 WEB_X, WEB_W = B, C + CW - B
 
@@ -153,7 +154,7 @@ path(f"M{cx[B]},{R3} L{cx[B]},{R2 + CH + 4}")
 path(f"M{B + 180},{R2 + CH} L{B + 180},{g2} L{cx[C]},{g2} L{cx[C]},{R3 - 4}")
 
 # ── hardware layer (one per panel, kept separate) ─────────────────────
-LAYER_Y, LAYER_H = 822, 168
+LAYER_Y, LAYER_H = R3 + CH + 46, 166
 
 
 def hw_layer(x, w):
@@ -162,7 +163,7 @@ def hw_layer(x, w):
 
 
 hw_layer(32, 766)
-hw_layer(852, 356)
+hw_layer(HPX + 12, HPW - 24)
 HY, HH, HWD = LAYER_Y + 24, 134, 178
 HX0 = [40, 230, 420, 610]
 hw(HX0[0], HY, HWD, HH, "Pumps & fans", ["Pump speed (PWM)", "Fan speed (PWM)", "Fan RPM (tachometer)"])
@@ -174,20 +175,16 @@ hw(HX0[3], HY, HWD, HH, "Front display", ["Status screens", "Leak warning"])
 # Data Crawler <-> hardware: one connection per device, each in its own direction
 CB = R3 + CH                       # crawler bottom edge
 # pumps & fans: crawler sends PWM duty, reads fan RPM back (two separate arrows)
-path(f"M{B + 14},{CB} V{CB + 30} H{HX0[0] + 60} V{HY - 4}")
-path(f"M{HX0[0] + 120},{HY} V{CB + 64} H{B + 40} V{CB + 4}")
-pill(HX0[0] + 175, CB + 30, "PWM duty", size=10.5)
-pill(HX0[0] + 215, CB + 64, "fan RPM", size=10.5)
+path(f"M{B + 20},{CB + 4} V{CB + 30} H{HX0[0] + HWD / 2} V{HY - 4}", start=True)
+pill((B + 20 + HX0[0] + HWD / 2) / 2, CB + 30, "PWM duty · RPM", size=10.5)
 # coolant and chassis sensors: values are read
 path(f"M{HX0[1] + 130},{HY} V{CB + 4}")
-pill(HX0[1] + 130, CB + 46, "read", size=10.5)
 path(f"M{B + 170},{HY} V{CB + 4}")
-pill(B + 170, CB + 46, "read", size=10.5)
 # display service -> front display
 path(f"M{cx[C]},{R3 + CH} V{HY - 4}")
 
 # ── host side ─────────────────────────────────────────────────────────
-HX, HWID, HTOP, HHGT = 870, 320, 390, 265
+HX, HWID, HTOP, HHGT = HPX + 21, 320, HPY + 62, 255
 add(f'<rect x="{HX}" y="{HTOP}" width="{HWID}" height="{HHGT}" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>')
 service_badge(HX + HWID / 2, HTOP + 20, "data_crawler.service")
 text(HX + HWID / 2, HTOP + 49, "data_crawler_host.py", size=14, weight=700, fill="#111827", family=MONO)
@@ -220,7 +217,7 @@ path(f"M{HX},{uy} L{B + CW + 4},{uy}")
 pill((B + CW + C + CW) / 2 + 20, uy, "USB network")
 
 # ── legend ────────────────────────────────────────────────────────────
-service_badge(150, 1030, "name.service")
-text(222, 1034.5, "= runs as a systemd service", size=13, weight=600, fill="#111827", anchor="start")
+service_badge(150, 922, "name.service")
+text(222, 926.5, "= runs as a systemd service", size=13, weight=600, fill="#111827", anchor="start")
 add("</svg>")
 open(sys.argv[1], "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
