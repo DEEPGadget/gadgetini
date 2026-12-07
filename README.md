@@ -1,233 +1,137 @@
 # gadgetini
 
-gadgetini is the monitoring and cooling controller for the Direct Liquid Cooling (DLC)
-systems in [DeepGadget](https://deepgadget.com/) servers (**dg5W**, **dg5R**).
+gadgetini is the monitoring and cooling controller for the Direct Liquid Cooling (DLC) systems in
+[DeepGadget](https://deepgadget.com/) servers (**dg5W**, **dg5R**). It runs on an ARM-based
+controller board mounted in the server.
 
-It runs on an ARM-based controller board mounted in the server and does five things:
+- Reads the coolant and chassis sensors, and drives the pumps and fans with a temperature-based fan curve
+- Collects host telemetry (CPU, GPU, NPU, NIC, NVMe, PCIe switch) over a USB network link
+- Shows live status on a TFT display on the front of the chassis
+- Serves a web settings page, Grafana dashboards and email alerts
 
-- reads the DLC sensors: coolant temperatures, leak, level, flow, chassis air temperature and humidity
-- drives the pumps and fans through a custom RS485 control board (PCB), using a temperature-based fan curve
-- collects host telemetry (CPU, GPU, NPU, NIC, NVMe, PCIe switch) over a USB network link
-- shows live status on a 1.9" TFT display on the front of the chassis
-- exports Prometheus metrics and serves Grafana dashboards, alert rules and a web settings UI
+**Contents:** [Architecture](#architecture) · [Components](#components) ·
+[Supported hardware](#supported-hardware) · [Getting started](#getting-started) ·
+[Repository layout](#repository-layout) · [Documentation](#documentation) ·
+[Security notes](#security-notes) · [License](#license)
 
 ## Architecture
 
 ![gadgetini architecture](docs/images/architecture.svg)
 
-### Sensor backend detection
+All components on gadgetini exchange data through Redis. The Data Crawler writes sensor values,
+the Host Crawler writes host telemetry over the USB link, and the Exporter, Display and Web UI
+read them. Each box with a `.service` badge is a systemd unit.
 
-`data_crawler.py` picks its backend once at startup with
-[`pcb_driver.detect_backend()`](src/exporter/pcb_driver.py):
+## Components
 
-| Hardware | Detected by | Coolant / leak / level | Pumps and fans |
-|---|---|---|---|
-| **Gen3** (PCB control board) | no ADS1256 on SPI | PCB over Modbus RTU | Fan curve ([`pcb_control.py`](src/exporter/pcb_control.py)) or manual PWM |
-| **Gen1–2** (legacy) | ADS1256 present | ADS1256 (SPI) | not controlled |
+### Data Crawler · [src/exporter](src/exporter/README.md)
 
-Air temperature and humidity come from sensors attached directly to gadgetini on
-both generations. That lets one image run on both.
+- `data_crawler.py`: one loop every second. Reads coolant temperature, leak and level from the
+  control board (Gen3) or the ADS1256 board (Gen1–2), detected at startup, and air temperature and
+  humidity from directly attached sensors.
+- Fan curve: the fans follow the highest duty requested by coolant, chassis and PCIe switch
+  temperatures. Manual PWM mode is switched from the Web UI.
+- `pcb_config.yaml` holds the Modbus settings, fan curve and wiring, and is reloaded while running.
+- Keeps running while the control board is off, so air values keep updating.
 
-On the Gen3 path, `data_crawler` runs a health check every cycle. While the PCB does not
-answer, it skips the PCB poll and keeps collecting the directly attached sensors.
+### Host Crawler · [src/exporter](src/exporter/README.md#host-crawler-data_crawler_hostpy)
 
-> **PCB power (Rev_C).** The current board is powered only from the mainboard 12 V rail.
-> Coolant, leak and level readings are therefore unavailable while the server is off. Air
-> temperature and humidity keep working because they are attached directly to gadgetini.
-> Rev_D adds 5 V standby power.
+- `data_crawler_host.py` runs on the host server every second and writes CPU, memory, GPU, NPU,
+  NIC, NVMe and PCIe switch values into gadgetini's Redis over the USB network.
+- Values expire when the host stops, so gadgetini never shows stale host data.
 
-## Hardware
+### Exporter · [src/exporter](src/exporter/README.md#exporter-sensor_exporterpy)
+
+- `sensor_exporter.py` publishes the Redis values as the Prometheus metric `dlc_system_sensor` on
+  `:9003`. Prometheus scrapes it and Grafana reads from Prometheus.
+
+### Display · [src/display](src/display/README.md)
+
+- Cycles through screens (viewers) on the 320 × 170 TFT, each with a live graph and the current
+  values, plus 24-hour history graphs.
+- A full-screen warning takes over while a coolant leak is detected.
+- Which sensors and screens exist is defined per model in `profiles/<model>.json`; which screens
+  rotate is set in `config.ini`.
+
+### Web UI · [src/gui/gadgetini-web](src/gui/gadgetini-web/README.md)
+
+- Settings page at `http://<gadgetini-ip>/` (Next.js behind nginx), in English and Korean.
+- Control mode and manual PWM, fan curve, display screens, server model, email alert server,
+  IP address and reboot.
+
+### Grafana · [src/gui/grafana](src/gui/grafana/README.md)
+
+- Dashboard at `http://<gadgetini-ip>/dashboard`; nginx redirects to the dashboard of the
+  configured model.
+- Alert rules for cooling, environment, compute and InfiniBand NIC, sent by email.
+
+### Installation and services · [src/configure](src/configure/README.md)
+
+- Setup scripts for the boot configuration, the USB network link, Redis and nginx.
+- systemd units for gadgetini and the host server.
+
+## Supported hardware
 
 | Part | Details |
 |---|---|
+| Servers | DeepGadget dg5W (NVIDIA GPU), dg5R (FuriosaAI RNGD NPU) |
 | Controller | ARM-based board (arm64), Debian 12 (bookworm)-based OS |
-| Control board (Gen3) | Isolated RS485 Modbus RTU. 12 PWM channels: pump CH1–4 (1 kHz), fan CH5–12 (25 kHz). Tach inputs, NTC inputs CH13–16, leak (AIN), level (DIN) |
-| Display | Adafruit 1.9" 320×170 ST7789 TFT (SPI) |
-| Coolant sensors | 10k NTC × up to 4 (inlet1/outlet1/inlet2/outlet2), leak, level. Flow is estimated from pump duty |
-| Environment sensors | HDC302x, AHT20 or DHT11 (auto-detected) |
-| Legacy ADC (Gen1–2) | Waveshare High-Precision AD/DA board (ADS1256) |
-| Host link | USB gadget Ethernet (`g_ether`). gadgetini `fd12:3456:789a:1::2`, host `fd12:3456:789a:1::1` |
+| Control board (Gen3) | RS485 Modbus RTU. 12 PWM channels: pumps CH1–4, fans CH5–12. Tach, NTC, leak and level inputs |
+| Legacy sensor board (Gen1–2) | ADS1256 ADC. Sensors only, no pump or fan control |
+| Coolant sensors | Up to 4 NTC (inlet/outlet × 2 loops), leak, level. Flow is estimated from pump duty |
+| Air sensors | HDC302x, AHT20 or DHT11 (detected automatically) |
+| Display | 1.9" 320 × 170 ST7789 TFT (SPI) |
+| Host link | USB gadget Ethernet. gadgetini `fd12:3456:789a:1::2`, host `fd12:3456:789a:1::1` |
 
-## Installation
+## Getting started
 
-The code expects the user `gadgetini` and a checkout at `/home/gadgetini/gadgetini`.
-The systemd units and several scripts use that path.
+The full steps are in [src/configure](src/configure/README.md). In short:
 
-### 1. gadgetini controller
+1. **gadgetini**: clone to `/home/gadgetini/gadgetini`, run the boot and USB network scripts,
+   install the packages, set the model in `src/display/config.ini`, and enable the units.
+2. **Prometheus and Grafana**: add the exporter to Prometheus, then import the dashboard and alert
+   rules ([src/gui/grafana](src/gui/grafana/README.md#setup)).
+3. **Host server**: run `src/configure/daemons/host/install-services.sh` on the server.
+4. Open `http://<gadgetini-ip>/` for settings and `http://<gadgetini-ip>/dashboard` for the
+   dashboard.
 
-```bash
-git clone https://github.com/DEEPGadget/gadgetini.git /home/gadgetini/gadgetini
-cd /home/gadgetini/gadgetini
+## Repository layout
 
-# Boot config: SPI1, UART, I2C, USB gadget (dwc2 + g_ether).
-# WARNING: overwrites /boot/firmware/config.txt and appends to cmdline.txt.
-sudo bash src/configure/usb_net/usb-gadget-config.sh
-sudo reboot
-
-# After the reboot: NetworkManager profile for usb0 + usb-gadget-up.service
-sudo bash src/configure/usb_net/usb-gadget-gadgetini.sh
-```
-
-Install the system packages and Python dependencies. The services run the system
-`python3`, so the Python packages are installed into it:
-
-```bash
-sudo apt install -y redis-server nginx libnginx-mod-http-lua prometheus nodejs npm python3-pip
-sudo pip3 install --break-system-packages \
-    -r src/exporter/requirements.txt -r src/display/requirements.txt
-```
-
-Grafana is not in the Debian archive. Install it from the
-[Grafana APT repository](https://grafana.com/docs/grafana/latest/setup-grafana/installation/debian/).
-
-Legacy Gen1–2 hardware only: clone the ADS1256 driver as well.
-
-```bash
-git clone https://github.com/waveshare/High-Precision-AD-DA-Board-Code \
-          /home/gadgetini/High-Precision-AD-DA-Board-Code
-```
-
-Configure Redis, the web UI and nginx:
-
-```bash
-# Redis: also listen on the USB IPv6 address so the host can write to it
-sudo bash src/configure/redis/setup-redis.sh
-
-# Web UI
-(cd src/gui/gadgetini-web && npm ci && npm run build)
-
-# nginx: http://<gadgetini-ip>/ → web UI, http://<gadgetini-ip>/dashboard → Grafana dashboard for this model
-sudo cp src/configure/nginx/default.conf /etc/nginx/sites-available/default
-sudo systemctl reload nginx
-```
-
-Set the server model in [`src/display/config.ini`](src/display/config.ini). The
-collector, exporter and display all read the model from this file.
-
-```ini
-[PRODUCT]
-# dg5W or dg5R
-name=dg5W
-gpu_count=4
-npu_count=0
-cpu_count=1
-```
-
-Install and start the services:
-
-```bash
-sudo cp src/configure/daemons/gadgetini/*.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now redis-server data_crawler sensor_exporter \
-    gadgetini_ui display_logo display_pannel usb-gadget-up
-```
-
-### 2. Prometheus and Grafana (on gadgetini)
-
-Add the exporter to `/etc/prometheus/prometheus.yml` and restart Prometheus:
-
-```yaml
-scrape_configs:
-  - job_name: sensor-exporter-0
-    static_configs:
-      - targets: ['localhost:9003']
-```
-
-In Grafana:
-
-1. Install the HTML panel plugin: `sudo grafana-cli plugins install gapit-htmlgraphics-panel`.
-2. Add a Prometheus data source (`http://localhost:9090`).
-3. Import the dashboard for your model with **Dashboards → New → Import**:
-   `src/gui/grafana/<model>/<model>_dashboard.json`. The `/dashboard` route in nginx
-   expects its fixed UID (`dg5W-dashboard-v1` / `dg5R-dashboard-v1`), so keep it.
-4. Import the alert rules:
-
-   ```bash
-   python3 src/gui/grafana/common/import_alerts.py <model>/<model>_alert.json   # prompts for the admin password
-   ```
-
-5. Optional: `src/gui/grafana/common/grafana-config.sh` replaces the Grafana branding with
-   gadgetini's. See the Grafana note in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-Alert thresholds and the reasoning behind them are in [docs/thresholds.md](docs/thresholds.md).
-
-### 3. Host server
-
-Run the following on the server itself (Ubuntu). It sets up the USB network link,
-installs a Python venv in `/opt/gadgetini/venv`, copies `data_crawler_host.py`, and installs
-`data_crawler.service`, `gadgetini_net_up.service` and `nvidia-pm.service`:
-
-```bash
-sudo bash src/configure/daemons/host/install-services.sh
-```
-
-The host collector calls these tools when they are present: `lm-sensors`, `ipmitool`,
-`nvidia-smi` (GPU), `furiosa-smi` (FuriosaAI NPU on dg5R) and `mget_temp` (Mellanox NIC).
-
-### Verify
-
-```bash
-systemctl status data_crawler sensor_exporter
-redis-cli mget coolant_temp_inlet1 coolant_leak comm_status host_stat
-curl -s http://localhost:9003/metrics | grep dlc_system_sensor | head
-```
-
-`comm_status` is `ok` when the PCB answers. `host_stat` is `1` while the host collector
-is writing over the USB link.
-
-## Services
-
-Units for gadgetini are in [`src/configure/daemons/gadgetini/`](src/configure/daemons/gadgetini/):
-
-| Unit | Type | Purpose |
-|---|---|---|
-| `data_crawler.service` | always-on | Sensor collector and fan curve, writes to Redis |
-| `sensor_exporter.service` | always-on | Prometheus endpoint on `:9003` |
-| `gadgetini_ui.service` | always-on | Web settings UI on `:3001` |
-| `display_pannel.service` | always-on | TFT live status loop |
-| `display_logo.service` | oneshot | Boot splash on the TFT |
-| `usb-gadget-up.service` | oneshot | Brings up the USB link to the host |
-
-Units for the host are in [`src/configure/daemons/host/`](src/configure/daemons/host/).
-
-## Configuration
-
-| File | What it controls |
+| Path | Contents |
 |---|---|
-| [`src/display/config.ini`](src/display/config.ini) | Server model and device counts, TFT orientation, which screens rotate |
-| [`src/exporter/pcb_config.yaml`](src/exporter/pcb_config.yaml) | Modbus port/baud, initial PWM duty, fan curve, wiring map. Reloaded live. Factory values are in `pcb_defaults.yaml` |
-| [`src/exporter/machine_config.py`](src/exporter/machine_config.py) | Coolant NTC channel map per model |
-| [`src/display/profiles/`](src/display/profiles/) | Sensors and screens shown on the TFT, per model |
-
-Most of these can also be changed in the web UI (`http://<gadgetini-ip>/`): fan curve, control
-mode, manual PWM, display screens and email alerts.
+| [`src/exporter/`](src/exporter/README.md) | Data Crawler, Host Crawler, Exporter, fake-data tests |
+| [`src/display/`](src/display/README.md) | TFT display program, model profiles, fonts |
+| [`src/gui/gadgetini-web/`](src/gui/gadgetini-web/README.md) | Web UI |
+| [`src/gui/grafana/`](src/gui/grafana/README.md) | Dashboards, alert rules, import and branding tools |
+| [`src/configure/`](src/configure/README.md) | Setup scripts, systemd units, nginx and Redis config |
+| `src/gui/gadgetini-cluster/` | Multi-node view (not installed by default) |
+| `src/util/` | `ggtntool.sh` command-line helper |
+| `docs/` | Cross-component reference (below) |
 
 ## Documentation
 
-- [docs/display.md](docs/display.md): TFT display system, viewers and profiles
 - [docs/redis-keys.md](docs/redis-keys.md): every Redis key, its unit and who writes it
 - [docs/thresholds.md](docs/thresholds.md): alert thresholds and fan-curve anchors
-- [docs/testing.md](docs/testing.md): fake-sensor scenarios for testing the UI without hardware
 - [CHANGELOG.md](CHANGELOG.md)
 
 ## Security notes
 
-gadgetini is meant for a trusted management network. Before deploying, keep in mind:
+gadgetini is meant for a trusted management network. Before deploying:
 
 - Change the default passwords of the gadgetini login account and the Grafana `admin` user.
-- The web UI on `:3001` has no login, and it can change fan and pump settings and reboot
-  gadgetini. Do not expose it outside the management network.
-- `setup-redis.sh` turns off Redis protected mode so the host can write over the USB link.
-  Redis has no password, so keep port 6379 off untrusted networks.
+- The Web UI has no login, and it can change fan and pump settings and reboot gadgetini. Do not
+  expose it outside the management network.
+- `setup-redis.sh` turns off Redis protected mode so the host can write over the USB link. Redis
+  has no password, so keep port 6379 off untrusted networks.
 
 ## License
 
 Copyright (C) 2025-2026 MANYCORESOFT Co., Ltd. (DeepGadget)
 
-gadgetini is free software: you can redistribute it and/or modify it under the terms of the
-GNU Lesser General Public License as published by the Free Software Foundation, either
-version 3 of the License, or (at your option) any later version. See
-[COPYING.LESSER](COPYING.LESSER) and [COPYING](COPYING).
+gadgetini is free software: you can redistribute it and/or modify it under the terms of the GNU
+Lesser General Public License as published by the Free Software Foundation, either version 3 of
+the License, or (at your option) any later version. See [COPYING.LESSER](COPYING.LESSER) and
+[COPYING](COPYING).
 
 Third-party components and their licenses are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,149 @@
+# Data Crawler, Host Crawler and Exporter
+
+`src/exporter/` contains the programs that read sensors, drive the pumps and fans, and publish the
+values. On gadgetini, everything is exchanged through Redis. The host server writes into the same
+Redis over the USB network link.
+
+![exporter components](images/exporter.svg)
+
+| Program | Runs on | Unit | What it does |
+|---|---|---|---|
+| `data_crawler.py` | gadgetini | `data_crawler.service` | Reads the DLC sensors, runs the fan curve or manual PWM, writes Redis |
+| `data_crawler_host.py` | host server | `data_crawler.service` (host) | Reads host telemetry, writes it to gadgetini's Redis over USB |
+| `sensor_exporter.py` | gadgetini | `sensor_exporter.service` | Exposes Redis values as Prometheus metrics on `:9003` |
+
+## Data Crawler (`data_crawler.py`)
+
+One process, one loop. Each cycle (`loop.cycle_seconds` in `pcb_config.yaml`, 1 s by default):
+
+1. **Gen3**: reload `pcb_config.yaml` if it changed, run a health check against the control
+   board, and if it answers, poll it and apply the fan curve (auto) or the manual PWM targets
+   (manual). The control mode comes from the Redis key `control_mode`, which the Web UI sets.
+   The collector always starts in `auto`.
+2. **Gen1–2**: read the coolant channels from the ADS1256 board.
+3. Both: read air temperature and humidity, and set `host_stat` (whether the host is writing).
+
+The loop keeps running while the control board is off, so air values keep updating.
+`comm_status` reports the link to the board: `ok`, then `timeout` after 3 failed cycles and
+`disconnected` after 10 (`comm` in `pcb_config.yaml`).
+
+| Module | Role |
+|---|---|
+| `pcb_driver.py` | `detect_backend()`, `PCBDriver`: Modbus RTU client, health check, register reads, PWM writes, ΔT, leak debounce |
+| `pcb_control.py` | `FanCurveController`, `apply_manual_pwm()`, `ConfigReloader` (hot reload of `pcb_config.yaml`) |
+| `dlc_sensors.py` | Directly attached sensors: air temperature and humidity, and the Gen1–2 ADS1256 coolant readings |
+| `redis_keys.py` | Key names shared by the modules |
+| `machine_config.py` | Model name and device counts from `src/display/config.ini`, coolant channel map per model |
+
+### Backend detection
+
+`pcb_driver.detect_backend()` picks the backend once at startup:
+
+| Hardware | Detected by | Coolant, leak, level | Pumps and fans |
+|---|---|---|---|
+| **Gen3** (control board) | no ADS1256 on SPI | control board over RS485 Modbus RTU | fan curve or manual PWM |
+| **Gen1–2** (legacy) | ADS1256 present | ADS1256 (SPI) | not controlled |
+
+Air temperature and humidity come from sensors attached directly to gadgetini (HDC302x, AHT20 or
+DHT11, detected in that order), so one image runs on both generations.
+
+> **Control board power (Rev_C).** The board is powered from the mainboard 12 V rail only, so
+> coolant, leak and level readings stop while the server is off. Air temperature and humidity
+> keep working. Rev_D adds 5 V standby power.
+
+### Fan curve
+
+Each source in `fan_curve.sources` maps one temperature to a duty, linear between
+`(min_temp, min_duty)` and `(max_temp, max_duty)`. The fans get the **highest** duty requested by
+any source. The shipped sources are coolant outlet, chassis air and the PCIe switch (the latter
+only when the host reports a switch board). The fan curve does not change the pumps: they run
+at `initial_pwm_duty`, clamped to `pump.min_duty`–`pump.max_duty`.
+The reasoning behind the anchors is in [docs/thresholds.md](../../docs/thresholds.md) and at the top
+of `pcb_control.py`.
+
+### `pcb_config.yaml`
+
+| Section | Meaning |
+|---|---|
+| `modbus` | Serial ports and baud rates to try, slave address, timeout |
+| `loop.cycle_seconds` | Loop period |
+| `comm` | Failure counts for `timeout` / `disconnected` |
+| `pwm_freq` | PWM timer frequencies (pumps 1 kHz, fans 25 kHz) |
+| `initial_pwm_duty` | Duty applied when the board connects, in 0.1 % (600 = 60 %) |
+| `pump` | Pump duty limits, and the constants for the flow estimate (`coolant_flow_lpm`) |
+| `fan_curve.sources` | Fan curve sources (see above) |
+| `wiring` | Which board channel is which NTC, pump and fan |
+
+The file is reloaded while running. The Web UI edits `fan_curve`; its **Reset** button copies the
+factory values from `pcb_defaults.yaml`.
+
+## Host Crawler (`data_crawler_host.py`)
+
+Runs on the host server every second, as root, from `/opt/gadgetini/venv` (installed by
+[`src/configure/daemons/host/install-services.sh`](../configure/README.md#3-host-server)). It writes
+to Redis at `fd12:3456:789a:1::2` (override with `GADGETINI_REDIS_HOST`).
+
+| Data | Source |
+|---|---|
+| CPU temperature, power, usage | `sensors -j`, `ipmitool`, AMD HSMP, `/proc/stat` |
+| Memory | `/proc/meminfo` |
+| NVIDIA GPU | `nvidia-smi` |
+| FuriosaAI NPU (dg5R) | `furiosa-smi` |
+| NIC link state, InfiniBand NIC temperature | `ip link`, `mget_temp` |
+| NVMe temperature | `sensors` |
+| PCIe switch temperature | SES pages of the Broadcom PEX89000 switch (`sg_ses`) |
+
+Chip, NVMe and PCIe switch keys are written with a TTL, so a removed device or a stopped host
+shows up as a missing key instead of a stale value. `host_ttl` expires after 7 s; gadgetini uses
+it to tell whether the host is writing.
+
+## Exporter (`sensor_exporter.py`)
+
+Serves one metric family, `dlc_system_sensor`, on `http://<gadgetini>:9003/metrics`, with the
+labels `server`, `component`, `metric`, `unit` and `extra`. Only keys that exist in Redis are
+exported, so missing sensors do not appear as zeros.
+
+```text
+dlc_system_sensor{server="dg5W",component="cooling",metric="inlet1_temp",unit="°C",extra=""} 31.2
+```
+
+All Redis keys, units and writers are listed in [docs/redis-keys.md](../../docs/redis-keys.md).
+
+## Testing without hardware
+
+`test/` writes fake sensor values to Redis so the TFT display, the Web UI and Grafana can be
+checked without real sensors or real alarms.
+
+| Script | Scenario |
+|---|---|
+| `run_normal.py` | Stable: coolant about 35–40 °C, moderate fan and pump duty |
+| `run_warning.py` | Elevated temperatures, higher duty |
+| `run_critical.py` | High temperatures, maximum duty, **leak detected** |
+
+```bash
+cd /home/gadgetini/gadgetini
+python3 src/exporter/test/run_normal.py     # or run_warning.py / run_critical.py
+```
+
+A run stops `data_crawler.service` (with `sudo`) so real readings do not overwrite the fake ones,
+writes the scenario every 2 seconds until **Ctrl+C**, then starts the service again. If the
+restart fails, run `sudo systemctl start data_crawler.service`.
+
+The values are defined in `test/scenario.py`; `test/fake_simulator.py` adds small random
+variations. To add a key, add it to all three scenarios in `scenario.py` and write it in
+`FakeSimulator._write_frame()`.
+
+## Dependencies
+
+```bash
+sudo pip3 install --break-system-packages -r src/exporter/requirements.txt
+```
+
+Gen1–2 hardware also needs the Waveshare ADS1256 driver, which is not in this repository:
+
+```bash
+git clone https://github.com/waveshare/High-Precision-AD-DA-Board-Code \
+          /home/gadgetini/High-Precision-AD-DA-Board-Code
+```
+
+`legacy/` holds earlier collectors that are no longer installed. They are kept for reference.

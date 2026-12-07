@@ -38,8 +38,8 @@ First stable release.
 - License set to **LGPL-3.0-or-later**. Added `THIRD_PARTY_NOTICES.md` and the font
   license (`src/display/fonts/OFL.txt`).
 - Version unified to `1.0.0` in `src/display/config.ini` and the web UI.
-- Documentation reorganised: one README, with details in `docs/`.
-  Removed placeholder and duplicate READMEs.
+- Documentation reorganised: the top README gives the overview, and each component folder
+  has its own README with a diagram. Removed placeholder and duplicate READMEs.
 - `src/exporter/requirements.txt` now lists `pymodbus`, `pyserial` and `PyYAML`.
 
 ### Security

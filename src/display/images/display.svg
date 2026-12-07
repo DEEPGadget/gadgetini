@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="935" viewBox="0 0 1100 935">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.12"/>
+  </filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#3B5B8C"/>
+  </marker>
+  <marker id="arrowS" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto">
+    <path d="M10,0 L0,5 L10,10 z" fill="#3B5B8C"/>
+  </marker>
+</defs>
+<rect width="1100" height="935" rx="24" fill="#F3F4F6"/>
+<rect x="20" y="20" width="1060" height="860" rx="22" fill="#FFFFFF" fill-opacity="0.72" stroke="#E5E7EB"/>
+<rect x="38" y="36" width="216.6" height="32" rx="8" fill="#4B5563"/>
+<text x="146.3" y="57" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">gadgetini · src/display</text>
+<rect x="40" y="78" width="220" height="120" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="46" y="158" width="208" height="34" rx="7" fill="#D82C20"/>
+<text x="150.0" y="181.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Redis</text>
+<rect x="71.0" y="88" width="158.0" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="83.0" cy="98" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="158.0" y="102" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">redis-server.service</text>
+<text x="150.0" y="127" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">:6379</text>
+<text x="150.0" y="146" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="middle">sensor values</text>
+<path d="M300,78 H508 L520,90 V190 H300 Z" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M508,78 V90 H520" fill="none" stroke="#475569" stroke-width="1.5"/>
+<text x="410.0" y="100" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">config.ini</text>
+<text x="410.0" y="120" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">[PRODUCT] model, counts</text>
+<text x="410.0" y="138" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">[DISPLAY] orientation,</text>
+<text x="410.0" y="156" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">on/off per viewer</text>
+<text x="410.0" y="174" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">edited by the Web UI</text>
+<path d="M560,78 H768 L780,90 V190 H560 Z" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M768,78 V90 H780" fill="none" stroke="#475569" stroke-width="1.5"/>
+<text x="670.0" y="100" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">profiles/&lt;model&gt;.json</text>
+<text x="670.0" y="120" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">sensors: Redis key, range</text>
+<text x="670.0" y="138" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">viewers: type, params</text>
+<text x="670.0" y="156" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">factory: &lt;model&gt;_default</text>
+<path d="M820,78 H1028 L1040,90 V190 H820 Z" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M1028,78 V90 H1040" fill="none" stroke="#475569" stroke-width="1.5"/>
+<text x="930.0" y="100" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">history.json</text>
+<text x="930.0" y="120" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">24 h of 10-minute peaks</text>
+<text x="930.0" y="138" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">kept across restarts</text>
+<rect x="30" y="246" width="1040" height="214" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="464.6" y="256" width="170.8" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="476.6" cy="266" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="558.0" y="270" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">display_pannel.service</text>
+<text x="550.0" y="293" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700" fill="#111827" text-anchor="middle">display_main.py  →  DisplayManager (display_manager.py)</text>
+<rect x="40" y="306" width="220" height="100" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
+<text x="52" y="327" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="start">sensor thread</text>
+<text x="52" y="348" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• One SensorData per sensor</text>
+<text x="52" y="367" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Reads Redis each frame</text>
+<text x="52" y="386" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• (read_rate, 15 FPS)</text>
+<rect x="300" y="306" width="220" height="100" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
+<text x="312" y="327" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="start">render thread</text>
+<text x="312" y="348" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Moves samples to graphs</text>
+<text x="312" y="367" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Leak for 5 s → leak screen</text>
+<text x="312" y="386" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Rotates every rotation_sec</text>
+<rect x="560" y="306" width="220" height="100" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
+<text x="572" y="327" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="start">profile_loader.py</text>
+<text x="572" y="348" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Builds sensors and viewers</text>
+<text x="572" y="367" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• from the model profile</text>
+<text x="572" y="386" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Fallback set on error</text>
+<rect x="820" y="306" width="220" height="100" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
+<text x="832" y="327" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="start">history_store.py</text>
+<text x="832" y="348" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Feeds the 24 h graphs</text>
+<text x="832" y="367" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• 144 × 10-minute peaks</text>
+<text x="832" y="386" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Saves history.json</text>
+<rect x="36" y="420" width="1028" height="34" rx="7" fill="#5DBB63"/>
+<text x="550.0" y="443" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Display</text>
+<path d="M260,356.0 H296" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M560,356.0 H524" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M150.0,198 V242" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M410.0,190 V242" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M670.0,190 V242" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M930.0,194 V242" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrowS)"/>
+<rect x="40" y="520" width="220" height="120" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="46" y="600" width="208" height="34" rx="7" fill="#64748B"/>
+<text x="150.0" y="623.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Boot splash</text>
+<rect x="71.0" y="530" width="158.0" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="83.0" cy="540" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="158.0" y="544" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">display_logo.service</text>
+<text x="150.0" y="569" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">splash_logo.py</text>
+<text x="150.0" y="588" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="middle">logo until start</text>
+<rect x="300" y="520" width="740" height="150" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<text x="670.0" y="544" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">One viewer on screen at a time, set per model in the profile</text>
+<rect x="316" y="558" width="172" height="26" rx="6" fill="#2F6E9E"/>
+<text x="402.0" y="575.32" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">SensorViewer</text>
+<rect x="498" y="558" width="172" height="26" rx="6" fill="#2F6E9E"/>
+<text x="584.0" y="575.32" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">MultiSensorViewer</text>
+<rect x="680" y="558" width="172" height="26" rx="6" fill="#2F6E9E"/>
+<text x="766.0" y="575.32" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">DualSensorViewer</text>
+<rect x="862" y="558" width="172" height="26" rx="6" fill="#2F6E9E"/>
+<text x="948.0" y="575.32" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">CoolantDetailViewer</text>
+<rect x="316" y="590" width="172" height="26" rx="6" fill="#2F6E9E"/>
+<text x="402.0" y="607.32" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">TempUtilViewer</text>
+<rect x="498" y="590" width="172" height="26" rx="6" fill="#2F6E9E"/>
+<text x="584.0" y="607.32" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">DailyViewer</text>
+<rect x="680" y="590" width="172" height="26" rx="6" fill="#2F6E9E"/>
+<text x="766.0" y="607.32" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">NvmeViewer</text>
+<rect x="862" y="590" width="172" height="26" rx="6" fill="#B91C1C"/>
+<text x="948.0" y="607.32" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">LeakAlertViewer</text>
+<rect x="306" y="630" width="728" height="34" rx="7" fill="#334155"/>
+<text x="670.0" y="653" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Viewers</text>
+<path d="M410.0,460 V516" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="427.2" y="480.0" width="57.599999999999994" height="20" rx="10" fill="#3B5B8C"/>
+<text x="456.0" y="494.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">draw()</text>
+<rect x="30" y="716" width="1040" height="150" rx="14" fill="#E8EDF3"/>
+<text x="42" y="734" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="start">HW</text>
+<rect x="160" y="740" width="520" height="110" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>
+<text x="420.0" y="764" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">Front TFT display (320 × 170, SPI)</text>
+<line x1="172" y1="774" x2="668" y2="774" stroke="#CBD5E1"/>
+<text x="174" y="796" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Live graphs and current values</text>
+<text x="174" y="817" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Full-screen warning while coolant leaks</text>
+<path d="M150.0,640 V736" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M490.0,670 V736" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="58.599999999999994" y="898" width="106.80000000000001" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="70.6" cy="908" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="120" y="912" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">name.service</text>
+<text x="172" y="912.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827" text-anchor="start">= systemd service</text>
+<path d="M328.4,898 H342.4 L348.4,904 V918 H328.4 Z" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+<text x="356.4" y="912.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827" text-anchor="start">= file</text>
+</svg>

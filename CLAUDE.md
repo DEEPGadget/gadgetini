@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 Guidance for AI coding agents (Claude Code and similar) working in this repository.
-Read [README.md](README.md) for the architecture and installation, and [docs/](docs/)
-for the details. This file lists only what is easy to get wrong.
+Read [README.md](README.md) for the architecture, the README in each `src/` folder for
+component details, and [docs/](docs/) for the Redis keys and thresholds. This file lists only what is easy to get wrong.
 
 ## Layout
 
