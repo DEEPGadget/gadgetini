@@ -3,10 +3,6 @@
 gadgetini is licensed under the **GNU Lesser General Public License v3.0 or later**
 (see [COPYING.LESSER](COPYING.LESSER) and [COPYING](COPYING)).
 
-The project license was chosen to match the most restrictive license among the libraries
-gadgetini uses. The most restrictive one is **LGPL-3.0-or-later**: the `libvips` binary
-that `sharp` brings in for Next.js image handling.
-
 This file lists the third-party software gadgetini uses or redistributes. Each component
 keeps its own license. The license text for each one comes with the package, so it is not
 copied here. The exception is the fonts, which are stored in this repository.
@@ -15,6 +11,7 @@ copied here. The exception is the fonts, which are stored in this repository.
 
 | Component | Location | License |
 |---|---|---|
+| Adafruit example code (display setup) | `src/display/display_plot.py`, `src/display/splash_logo.py` | MIT ([LICENSES/MIT.txt](LICENSES/MIT.txt)) |
 | JetBrains Mono 2.304 | `src/display/fonts/JetBrainsMono-*.ttf` | OFL-1.1 ([OFL.txt](src/display/fonts/OFL.txt)) |
 | JetBrains Mono Nerd Font (Nerd Fonts 3.4.0) | `src/display/fonts/JetBrainsMonoNerdFont-*.ttf` | OFL-1.1 ([OFL.txt](src/display/fonts/OFL.txt)) |
 
