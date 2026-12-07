@@ -4,7 +4,7 @@
 #   sudo pip3 install --break-system-packages -r requirements.txt
 #   (the systemd units run the system python3, so packages go there)
 #
-# Note: legacy Gen1~2 hw only — the ADS1256 driver is not in this repository.
+# Note: legacy ADS1256 board only — its driver is not in this repository.
 #   git clone https://github.com/waveshare/High-Precision-AD-DA-Board-Code \
 #             /home/gadgetini/High-Precision-AD-DA-Board-Code
 # It needs RPi.GPIO + spidev (listed below).
@@ -17,7 +17,7 @@ prometheus-client
 numpy
 PyYAML                              # pcb_config.yaml (fan curve, wiring)
 
-# PCB control board (Gen3 hw) — Modbus RTU over RS485
+# PCB control board — Modbus RTU over RS485
 pymodbus
 pyserial
 

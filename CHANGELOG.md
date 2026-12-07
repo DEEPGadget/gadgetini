@@ -11,7 +11,7 @@ First stable release.
 ### Supported hardware
 
 - DeepGadget **dg5W** (NVIDIA GPU) and **dg5R** (FuriosaAI RNGD NPU) servers
-- Gen3 PCB control board over RS485 Modbus RTU (board Rev_C), and the legacy Gen1–2
+- PCB control board over RS485 Modbus RTU (board Rev_C), and the legacy
   ADS1256 sensor board. The backend is auto-detected at startup.
 - ARM-based gadgetini controller (arm64) on a Debian 12 (bookworm)-based OS
 
@@ -39,15 +39,20 @@ First stable release.
   license (`src/display/fonts/OFL.txt`).
 - Version unified to `1.0.0` in `src/display/config.ini` and the web UI.
 - Documentation reorganised: the top README gives the overview, and each component folder
-  has its own README with a diagram. Removed placeholder and duplicate READMEs.
+  has its own README with a diagram. `docs/README.md` indexes every document, and all
+  diagrams are in `docs/images/`. Removed placeholder and duplicate READMEs.
 - `src/exporter/requirements.txt` now lists `pymodbus`, `pyserial` and `PyYAML`.
 - Installation: one re-runnable script per side, `src/configure/gadgetini/install.sh` and
   `src/configure/host/install.sh`. They replace the separate USB, Redis and host setup scripts.
+  `gadgetini/grafana.sh` installs Grafana 11.2.2, sets the admin password and imports the
+  data source, dashboards and alert rules. The serial console is removed from `cmdline.txt`,
+  because the UART carries the RS485 link.
   `config.txt` is now extended instead of overwritten, and the Prometheus scrape job is added
   automatically.
 - systemd units: consistent descriptions, `After=redis-server.service`, `multi-user.target`.
-  `nvidia-pm.service` is installed only where `nvidia-smi` exists. Removed the unused
-  `mlnx_interface_mgr@.service` and the duplicate `src/gui/deamon/gadgetini_ui.service`.
+  `nvidia-pm.service` is installed only where `nvidia-smi` exists. Removed
+  `mlnx_interface_mgr@.service` (the NVIDIA/Mellanox NIC driver installs its own) and the
+  duplicate `src/gui/deamon/gadgetini_ui.service`.
 
 ### Security
 

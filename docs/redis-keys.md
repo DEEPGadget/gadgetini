@@ -29,7 +29,7 @@ Readers must treat absence as unknown, not as zero.
 | `chassis_stabil` | 0 / 1 | 1 = stable. MPU6050, dg5W only |
 | `host_stat` | 0 / 1 | 1 while `host_ttl` exists, meaning the host collector is alive |
 
-## Pumps and fans (crawler, Gen3 PCB only)
+## Pumps and fans (crawler, control board only)
 
 Indexes are 0-based and physical: pump CH1–4 map to `_0`…`_3`, and fan CH5–12 map to `_0`…`_7`.
 

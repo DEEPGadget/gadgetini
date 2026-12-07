@@ -11,7 +11,7 @@ Which sensors and viewers exist is defined per server model in a **profile**
 
 ## How it runs
 
-![display components](images/display.svg)
+![display components](../../docs/images/display.svg)
 
 `display_pannel.service` runs `display_main.py`, which starts `DisplayManager`
 (`display_manager.py`) with two threads:
@@ -49,7 +49,7 @@ At boot, `display_logo.service` shows the logo (`splash_logo.py`) until the pane
 Most viewers draw two square boxes of `GRAPH_SIZE` (145 px): a graph box and a data box.
 `orientation` in `config.ini` places them side by side or stacked.
 
-![screen layout](images/screen-layout.svg)
+![screen layout](../../docs/images/screen-layout.svg)
 
 The footer of the data box shows gadgetini's IP address and the `version` string from `config.ini`.
 

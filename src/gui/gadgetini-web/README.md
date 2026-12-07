@@ -3,7 +3,7 @@
 The settings page of gadgetini, a Next.js app. It runs as `gadgetini_ui.service` on `:3001`, and
 `http://<gadgetini-ip>/` (nginx) redirects to it.
 
-![web UI components](images/webui.svg)
+![web UI components](../../../docs/images/webui.svg)
 
 `app/page.js` renders `components/settings.js`, one page with a section per feature. Each section
 calls an API route under `app/api/`, and each route changes one thing on gadgetini. The UI is in

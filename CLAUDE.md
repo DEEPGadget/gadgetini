@@ -2,7 +2,7 @@
 
 Guidance for AI coding agents (Claude Code and similar) working in this repository.
 Read [README.md](README.md) for the architecture, the README in each `src/` folder for
-component details, and [docs/](docs/) for the Redis keys and thresholds. This file lists only what is easy to get wrong.
+component details, and [docs/](docs/README.md) for the index of all documents. This file lists only what is easy to get wrong.
 
 ## Layout
 
@@ -12,13 +12,14 @@ component details, and [docs/](docs/) for the Redis keys and thresholds. This fi
 | `src/display/` | TFT display: viewers, per-model profiles, `config.ini` |
 | `src/gui/gadgetini-web/` | Next.js 15 settings UI (:3001): fan curve, control mode, PWM, display screens, email alerts |
 | `src/gui/grafana/` | Grafana dashboards and alert rules per model. `<model>_dashboard_dev/build.py` splits and rebuilds the HTML panels |
-| `src/configure/` | `gadgetini/install.sh` and `host/install.sh`, their systemd units, nginx config |
+| `src/configure/` | `gadgetini/install.sh` (+ `grafana.sh`) and `host/install.sh`, their systemd units, nginx config |
+| `docs/` | Document index, Redis keys, thresholds. All diagrams are in `docs/images/` |
 | `src/exporter/legacy/`, `src/gui/gadgetini-cluster/` | Old or experimental code. Not installed by the README |
 
 ## Rules that are easy to break
 
 - **Hardcoded paths.** Units and scripts assume `/home/gadgetini/gadgetini`. Do not move files without updating `src/configure/` (units and both `install.sh`).
-- **One key set for both backends.** PCB (Gen3) and ADS1256 (legacy) write the same Redis keys, listed in `src/exporter/redis_keys.py` and [docs/redis-keys.md](docs/redis-keys.md). Update both when you add a key.
+- **One key set for both backends.** The control board (PCB) and the legacy ADS1256 board write the same Redis keys, listed in `src/exporter/redis_keys.py` and [docs/redis-keys.md](docs/redis-keys.md). Update both when you add a key.
 - **Absent key = no data.** Never write 0 or a placeholder for a missing reading. Delete the key or let its TTL expire.
 - **Duty floors.** The auto fan curve never goes below a source's `min_duty`. Manual pump duty is clamped to the pump range, and 0 means off. Keep these guards in `pcb_control.py`.
 - **Thresholds live in one place.** [docs/thresholds.md](docs/thresholds.md), the fan-curve anchors in `pcb_config.yaml` / `pcb_defaults.yaml`, and the Grafana alert JSON must agree.

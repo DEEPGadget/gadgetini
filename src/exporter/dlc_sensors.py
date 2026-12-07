@@ -4,7 +4,7 @@
 
 ADS1256 init is graceful: when absent (PCB machine) _ADC_AVAILABLE stays False instead
 of failing at import. _ADC_AVAILABLE also serves as the backend discriminator
-(True = legacy Gen1~2, False = PCB Gen3; see pcb_driver.detect_backend).
+(True = legacy ADS1256 board, False = PCB control board; see pcb_driver.detect_backend).
 
 Env (air temp/humidity) and chassis are directly attached, so they run on both backends and
 keep working regardless of PCB/mainboard power.

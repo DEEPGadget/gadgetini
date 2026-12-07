@@ -4,7 +4,7 @@
 values. On gadgetini, everything is exchanged through Redis. The host server writes into the same
 Redis over the USB network link.
 
-![exporter components](images/exporter.svg)
+![exporter components](../../docs/images/exporter.svg)
 
 | Program | Runs on | Unit | What it does |
 |---|---|---|---|
@@ -16,11 +16,11 @@ Redis over the USB network link.
 
 One process, one loop. Each cycle (`loop.cycle_seconds` in `pcb_config.yaml`, 1 s by default):
 
-1. **Gen3**: reload `pcb_config.yaml` if it changed, run a health check against the control
+1. **Control board**: reload `pcb_config.yaml` if it changed, run a health check against the control
    board, and if it answers, poll it and apply the fan curve (auto) or the manual PWM targets
    (manual). The control mode comes from the Redis key `control_mode`, which the Web UI sets.
    The collector always starts in `auto`.
-2. **Gen1–2**: read the coolant channels from the ADS1256 board.
+2. **ADS1256 board** (older units): read the coolant channels from it.
 3. Both: read air temperature and humidity, and set `host_stat` (whether the host is writing).
 
 The loop keeps running while the control board is off, so air values keep updating.
@@ -31,7 +31,7 @@ The loop keeps running while the control board is off, so air values keep updati
 |---|---|
 | `pcb_driver.py` | `detect_backend()`, `PCBDriver`: Modbus RTU client, health check, register reads, PWM writes, ΔT, leak debounce |
 | `pcb_control.py` | `FanCurveController`, `apply_manual_pwm()`, `ConfigReloader` (hot reload of `pcb_config.yaml`) |
-| `dlc_sensors.py` | Directly attached sensors: air temperature and humidity, and the Gen1–2 ADS1256 coolant readings |
+| `dlc_sensors.py` | Directly attached sensors: air temperature and humidity, and the coolant readings of the legacy ADS1256 board |
 | `redis_keys.py` | Key names shared by the modules |
 | `machine_config.py` | Model name and device counts from `src/display/config.ini`, coolant channel map per model |
 
@@ -41,11 +41,11 @@ The loop keeps running while the control board is off, so air values keep updati
 
 | Hardware | Detected by | Coolant, leak, level | Pumps and fans |
 |---|---|---|---|
-| **Gen3** (control board) | no ADS1256 on SPI | control board over RS485 Modbus RTU | fan curve or manual PWM |
-| **Gen1–2** (legacy) | ADS1256 present | ADS1256 (SPI) | not controlled |
+| **Control board** (PCB) | no ADS1256 on SPI | control board over RS485 Modbus RTU | fan curve or manual PWM |
+| **ADS1256 board** (legacy) | ADS1256 present | ADS1256 (SPI) | not controlled |
 
 Air temperature and humidity come from sensors attached directly to gadgetini (HDC302x, AHT20 or
-DHT11, detected in that order), so one image runs on both generations.
+DHT11, detected in that order), so one image runs on both boards.
 
 > **Control board power (Rev_C).** The board is powered from the mainboard 12 V rail only, so
 > coolant, leak and level readings stop while the server is off. Air temperature and humidity
@@ -139,7 +139,7 @@ variations. To add a key, add it to all three scenarios in `scenario.py` and wri
 sudo pip3 install --break-system-packages -r src/exporter/requirements.txt
 ```
 
-Gen1–2 hardware also needs the Waveshare ADS1256 driver, which is not in this repository:
+Units with the legacy ADS1256 board also need the Waveshare driver, which is not in this repository:
 
 ```bash
 git clone https://github.com/waveshare/High-Precision-AD-DA-Board-Code \

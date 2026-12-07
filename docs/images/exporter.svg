@@ -67,14 +67,14 @@
 <text x="52" y="552" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Reloads pcb_config.yaml</text>
 <rect x="320" y="472" width="240" height="100" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
 <text x="332" y="493" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="start">pcb_driver.py</text>
-<text x="332" y="514" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Picks Gen3 or Gen1–2 at start</text>
+<text x="332" y="514" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Picks the board at start</text>
 <text x="332" y="533" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Health check, Modbus poll</text>
 <text x="332" y="552" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Writes pump and fan duty</text>
 <rect x="600" y="472" width="240" height="100" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
 <text x="612" y="493" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="start">dlc_sensors.py</text>
 <text x="612" y="514" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Air temperature, humidity</text>
-<text x="612" y="533" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Gen1–2 coolant (ADS1256)</text>
-<text x="612" y="552" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Runs on both generations</text>
+<text x="612" y="533" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Coolant from ADS1256 board</text>
+<text x="612" y="552" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Used with either board</text>
 <rect x="36" y="584" width="808" height="34" rx="7" fill="#5DBB63"/>
 <text x="440.0" y="607" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Data Crawler</text>
 <path d="M280,522.0 H316" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
@@ -95,7 +95,7 @@
 <rect x="300" y="666" width="560" height="170" rx="14" fill="#E8EDF3"/>
 <text x="312" y="684" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="start">HW</text>
 <rect x="320" y="692" width="240" height="134" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>
-<text x="440.0" y="716" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">Control board (Gen3)</text>
+<text x="440.0" y="716" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">Control board (PCB)</text>
 <line x1="332" y1="726" x2="548" y2="726" stroke="#CBD5E1"/>
 <text x="334" y="748" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Coolant temperature (NTC)</text>
 <text x="334" y="769" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Leak, coolant level</text>
@@ -106,7 +106,7 @@
 <line x1="612" y1="726" x2="828" y2="726" stroke="#CBD5E1"/>
 <text x="614" y="748" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Air temperature</text>
 <text x="614" y="769" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Air humidity</text>
-<text x="614" y="790" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Gen1–2: ADS1256 board</text>
+<text x="614" y="790" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Legacy ADS1256 board</text>
 <path d="M440.0,628 V688" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrowS)"/>
 <rect x="378.2" y="654" width="123.6" height="20" rx="10" fill="#3B5B8C"/>
 <text x="440.0" y="668" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">RS485 Modbus RTU</text>

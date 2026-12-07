@@ -1,4 +1,4 @@
-"""Control-board (Gen3) Modbus driver — connect, health check, sensor poll, actuator write.
+"""Control-board Modbus driver — connect, health check, sensor poll, actuator write.
 
 Backend family is selected by detect_backend() via ADS1256 presence, not a one-shot
 Modbus probe: on Rev_C the PCB is powered from the mainboard and cycles with it, so
@@ -54,7 +54,7 @@ def detect_backend():
     GADGETINI_BACKEND env var overrides auto-detect ('pcb' or 'legacy') — used on
     bench machines that have an ADS1256 attached but should run the PCB path. When
     unset/'auto', auto-detect by ADS1256 presence (an SPI add-on board, deterministic and
-    independent of mainboard power): present = legacy (Gen1~2), absent = pcb (Gen3).
+    independent of mainboard power): present = legacy (ADS1256 board), absent = pcb (control board).
     """
     override = os.environ.get('GADGETINI_BACKEND', '').strip().lower()
     if override in ('pcb', 'legacy'):

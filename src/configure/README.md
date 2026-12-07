@@ -4,11 +4,15 @@
 for the controller board and `host/install.sh` for the server it is mounted in. Both can be run
 again safely; each step checks what is already in place.
 
-![deployment](images/configure.svg)
+gadgetini ships with everything installed. `gadgetini/install.sh` is for preparing a new board or
+restoring one; the host script is the one to run when gadgetini is fitted to a server.
+
+![deployment](../../docs/images/configure.svg)
 
 | Path | Contents |
 |---|---|
 | `gadgetini/install.sh` | Installs everything on gadgetini (steps below) |
+| `gadgetini/grafana.sh` | Grafana, admin password, data source, dashboards, alert rules. Called by `install.sh` |
 | `gadgetini/nginx.conf` | `/` → Web UI `:3001`, `/dashboard` → Grafana dashboard of this model |
 | `gadgetini/systemd/` | systemd units for gadgetini |
 | `host/install.sh` | Installs the host collector and the USB link on the server |
@@ -32,20 +36,18 @@ The script does the following:
 | Step | What it changes |
 |---|---|
 | 1. Packages | `redis-server`, `nginx`, `libnginx-mod-http-lua`, `prometheus`, `nodejs`, `npm`, `python3-pip`, `network-manager`, and the Python packages of `src/exporter` and `src/display` |
-| 2. Boot configuration | Adds what is missing to `config.txt` (I2C, SPI1, UART, `dwc2`) and to `cmdline.txt` (USB gadget Ethernet with fixed MAC addresses). Backups are kept as `*.bak`. Masks the serial login on the UART, which carries the RS485 link |
+| 2. Boot configuration | Adds what is missing to `config.txt` (I2C, SPI1, UART, `dwc2`) and to `cmdline.txt` (USB gadget Ethernet with fixed MAC addresses). Backups are kept as `*.bak`. Removes the serial console from `cmdline.txt` and masks the serial login, because the UART carries the RS485 link |
 | 3. USB network | NetworkManager profile `usb-gadget-gadgetini`: `usb0` = `fd12:3456:789a:1::2/64` |
 | 4. Redis | Listens on `127.0.0.1`, `::1` and `fd12:3456:789a:1::2` only (see [Redis access](#redis-access)) |
 | 5. Web UI, nginx | `npm ci && npm run build` as `gadgetini`, then installs `nginx.conf` |
 | 6. Prometheus | Adds the `localhost:9003` scrape job to `/etc/prometheus/prometheus.yml`, checked with `promtool` |
-| 7. Server model | Sets `name=` in `src/display/config.ini` when a model is given |
-| 8. Units | Installs and enables the units in `gadgetini/systemd/` |
+| 7. Grafana | `grafana.sh`: Grafana 11.2.2, admin password `deepgadget`, data source, dashboards, alert rules ([details](../gui/grafana/README.md#setup)) |
+| 8. Server model | Sets `name=` in `src/display/config.ini` when a model is given |
+| 9. Units | Installs and enables the units in `gadgetini/systemd/` |
 
-Grafana is not in the Debian archive. Install it from the
-[Grafana APT repository](https://grafana.com/docs/grafana/latest/setup-grafana/installation/debian/),
-then import the dashboard and alert rules as described in
-[src/gui/grafana](../gui/grafana/README.md#setup).
+After the reboot, set the email server in the Web UI (**Email alerts**).
 
-Gen1–2 hardware also needs the ADS1256 driver; see
+Units with the legacy ADS1256 board also need its driver; see
 [src/exporter](../exporter/README.md#dependencies). The device counts (`gpu_count`, …) are set in
 the Web UI or in `src/display/config.ini`.
 

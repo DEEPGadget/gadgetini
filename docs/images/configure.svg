@@ -18,15 +18,16 @@
 <path d="M40,98 H814 L826,110 V210 H40 Z" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
 <path d="M814,98 V110 H826" fill="none" stroke="#475569" stroke-width="1.5"/>
 <text x="433.0" y="120" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">gadgetini/install.sh  [dg5W|dg5R]</text>
-<text x="70" y="142" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">1. apt packages, Python dependencies</text>
-<text x="70" y="160" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">2. boot config: SPI1, UART, I2C, USB gadget</text>
-<text x="70" y="178" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">3. usb0 = fd12:3456:789a:1::2</text>
-<text x="70" y="196" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">4. Redis: loopback + USB link only</text>
-<text x="460" y="142" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">5. Web UI build, nginx.conf</text>
-<text x="460" y="160" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">6. Prometheus scrape job :9003</text>
-<text x="460" y="178" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">7. server model in config.ini</text>
-<text x="460" y="196" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">8. install and enable the units</text>
-<text x="40" y="248" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="800" fill="#334155" text-anchor="start">From Debian / Grafana packages</text>
+<text x="64" y="138" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">1. apt packages, Python dependencies</text>
+<text x="64" y="153" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">2. boot config: SPI1, UART, I2C, USB gadget</text>
+<text x="64" y="168" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">3. usb0 = fd12:3456:789a:1::2</text>
+<text x="64" y="183" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">4. Redis: loopback + USB link only</text>
+<text x="64" y="198" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">5. Web UI build, nginx.conf</text>
+<text x="454" y="138" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">6. Prometheus scrape job :9003</text>
+<text x="454" y="153" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">7. grafana.sh: Grafana, dashboards, alerts</text>
+<text x="454" y="168" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">8. server model in config.ini</text>
+<text x="454" y="183" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="start">9. install and enable the units</text>
+<text x="40" y="248" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="800" fill="#334155" text-anchor="start">Packages</text>
 <rect x="40" y="260" width="185" height="70" rx="10" fill="#FFFFFF" filter="url(#shadow)"/>
 <rect x="47.099999999999994" y="270" width="170.8" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
 <circle cx="59.099999999999994" cy="280" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
@@ -47,6 +48,7 @@
 <circle cx="665.5" cy="280" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
 <text x="740.5" y="284" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">redis-server.service</text>
 <text x="732.5" y="311" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F2937" text-anchor="middle">:6379  ·  sensor cache</text>
+<path d="M132.5,210 V256" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
 <path d="M332.5,210 V256" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
 <path d="M532.5,210 V256" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
 <path d="M732.5,210 V256" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow)"/>

@@ -5,7 +5,7 @@ Its data comes from Prometheus, which scrapes the exporter on `:9003`. The brows
 nginx at `http://<gadgetini-ip>/dashboard`, which redirects to the dashboard of the model set in
 `src/display/config.ini` (kiosk mode, 10 s refresh).
 
-![Grafana components](images/grafana.svg)
+![Grafana components](../../../docs/images/grafana.svg)
 
 ## Files
 
@@ -32,34 +32,31 @@ alert limits, are listed in [docs/thresholds.md](../../../docs/thresholds.md).
 
 ## Setup
 
-Run these on gadgetini after Grafana is installed. Prometheus and its scrape job for the exporter
-are set up by [`src/configure/gadgetini/install.sh`](../../configure/README.md#1-gadgetini).
+[`src/configure/gadgetini/grafana.sh`](../../configure/gadgetini/grafana.sh) does the whole setup,
+and `install.sh` calls it:
 
-1. Install the HTML panel plugin:
+```bash
+sudo bash src/configure/gadgetini/grafana.sh
+```
 
-   ```bash
-   sudo grafana-cli plugins install gapit-htmlgraphics-panel
-   sudo systemctl restart grafana-server
-   ```
+1. Installs Grafana 11.2.2 from the Grafana APT repository and holds the package. The branding
+   patch and the dashboards are tested with this version (`GRAFANA_VERSION` overrides it).
+2. Sets the `admin` password to `deepgadget` (`GRAFANA_ADMIN_PASSWORD` overrides it).
+3. Runs `common/grafana-config.sh`: HTML panel plugin, light theme, gadgetini branding.
+4. Adds the Prometheus data source `http://localhost:9090` if there is none.
+5. Imports both dashboards, keeping their UIDs (the `/dashboard` redirect needs them).
+6. Imports the alert rules with `common/import_alerts.py`.
 
-2. Add a Prometheus data source pointing at `http://localhost:9090`.
-3. Import `<model>/<model>_dashboard.json` with **Dashboards → New → Import**. Keep its UID, or
-   the `/dashboard` redirect will not find it.
-4. Import the alert rules:
+Run it again after editing a dashboard or alert file; it overwrites them. Then set the email server
+in the Web UI (**Email alerts**), which writes the `[smtp]` section of `/etc/grafana/grafana.ini`.
 
-   ```bash
-   python3 src/gui/grafana/common/import_alerts.py dg5W/dg5W_alert.json   # prompts for the admin password
-   ```
+`import_alerts.py` can also be run alone. File paths are relative to `src/gui/grafana/`; without
+arguments it imports both models. The password comes from `--password`, `GRAFANA_PASSWORD` or a
+prompt; on a 403 error use `--token`. The data source UID in the file is replaced with the local
+Prometheus one, and `--delete` clears the alert folder first.
 
-   File paths are relative to `src/gui/grafana/`. The password can also come from `--password` or
-   `GRAFANA_PASSWORD`; on a 403 error use `--token` with a service account token. The data source
-   UID in the file is replaced with the local Prometheus one. Re-running updates the existing
-   rules; `--delete` clears the alert folder first.
-5. Set the email server in the Web UI (**Email alerts**). It writes the `[smtp]` section of
-   `/etc/grafana/grafana.ini` and restarts Grafana.
-6. Optional: `bash src/gui/grafana/common/grafana-config.sh` applies the gadgetini branding. It edits
-   Grafana's bundled frontend files, so run it again after a Grafana upgrade. See the Grafana note in
-   [THIRD_PARTY_NOTICES.md](../../../THIRD_PARTY_NOTICES.md).
+`grafana-config.sh` edits Grafana's bundled frontend files; see the Grafana note in
+[THIRD_PARTY_NOTICES.md](../../../THIRD_PARTY_NOTICES.md).
 
 ## Editing the HTML panels
 

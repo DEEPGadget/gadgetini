@@ -13,8 +13,9 @@
 #   4. Redis: also listen on the USB address (only loopback and the USB link)
 #   5. Web UI build and nginx
 #   6. Prometheus scrape job for the exporter
-#   7. server model in src/display/config.ini (optional argument)
-#   8. systemd units
+#   7. Grafana, dashboards and alert rules (grafana.sh)
+#   8. server model in src/display/config.ini (optional argument)
+#   9. systemd units
 set -euo pipefail
 
 REPO=/home/gadgetini/gadgetini
@@ -85,7 +86,13 @@ else
     echo "  cmdline.txt: already set"
 fi
 
-# The UART is the RS485 link to the control board: no login prompt on it.
+# The UART is the RS485 link to the control board: no kernel console and no login on it.
+if grep -qE "(^| )console=serial0,[0-9]+" "$CMDLINE_TXT"; then
+    [[ -f $CMDLINE_TXT.bak ]] || cp "$CMDLINE_TXT" "$CMDLINE_TXT.bak"
+    sed -i -E "1 s/(^| )console=serial0,[0-9]+//" "$CMDLINE_TXT"
+    echo "  cmdline.txt: removed the serial console"
+    REBOOT_NEEDED=1
+fi
 systemctl mask --quiet serial-getty@ttyAMA0.service
 echo "  serial-getty@ttyAMA0: masked"
 
@@ -145,16 +152,20 @@ EOF
 fi
 systemctl restart prometheus
 
-# ── 7. server model ───────────────────────────────────────────────────────
+# ── 7. Grafana ────────────────────────────────────────────────────────────
+step "7. Grafana"
+bash "$HERE/grafana.sh"
+
+# ── 8. server model ───────────────────────────────────────────────────────
 INI="$REPO/src/display/config.ini"
 if [[ -n "$MODEL" ]]; then
-    step "7. Server model"
+    step "8. Server model"
     sed -i -E "s|^name[[:space:]]*=.*|name=$MODEL|" "$INI"
     echo "  $INI: name=$MODEL"
 fi
 
 # ── 8. systemd units ──────────────────────────────────────────────────────
-step "8. systemd units"
+step "9. systemd units"
 for u in "${UNITS[@]}"; do
     cp "$HERE/systemd/$u.service" /etc/systemd/system/
 done
@@ -170,7 +181,5 @@ fi
 # ── done ──────────────────────────────────────────────────────────────────
 echo
 echo "Done. Model: $(grep -m1 '^name' "$INI")"
-command -v grafana-server >/dev/null || \
-    echo "Grafana is not installed: see src/gui/grafana/README.md."
 (( REBOOT_NEEDED )) && echo "The boot configuration changed: reboot now (sudo reboot)."
 exit 0

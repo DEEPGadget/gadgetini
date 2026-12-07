@@ -11,7 +11,7 @@ controller board mounted in the server.
 
 **Contents:** [Architecture](#architecture) · [Components](#components) ·
 [Getting started](#getting-started) · [Repository layout](#repository-layout) ·
-[Security notes](#security-notes) · [License](#license)
+[License](#license)
 
 ## Architecture
 
@@ -26,7 +26,7 @@ read them. Each box with a `.service` badge is a systemd unit.
 ### Data Crawler · [src/exporter](src/exporter/README.md)
 
 - `data_crawler.py`: one loop every second. Reads coolant temperature, leak and level from the
-  control board (Gen3) or the ADS1256 board (Gen1–2), detected at startup, and air temperature and
+  control board or, on older units, the ADS1256 board (detected at startup), and air temperature and
   humidity from directly attached sensors.
 - Fan curve: the fans follow the highest duty requested by coolant, chassis and PCIe switch
   temperatures. Manual PWM mode is switched from the Web UI.
@@ -67,31 +67,26 @@ read them. Each box with a `.service` badge is a systemd unit.
 ### Installation and services · [src/configure](src/configure/README.md)
 
 - One install script for gadgetini and one for the host server. They set up the packages, boot
-  configuration, USB network link, Redis, nginx, Prometheus and the systemd units.
+  configuration, USB network link, Redis, nginx, Prometheus, Grafana and the systemd units.
 
 ## Getting started
 
-On gadgetini (Debian 12-based OS, user `gadgetini`):
+gadgetini ships with this software installed and set to the server model. To fit it to a server:
 
-```bash
-git clone https://github.com/DEEPGadget/gadgetini.git /home/gadgetini/gadgetini
-cd /home/gadgetini/gadgetini
-sudo bash src/configure/gadgetini/install.sh dg5W      # or dg5R
-sudo reboot
-```
+1. Connect gadgetini to the host server with the USB cable.
+2. On the host server, from a checkout of this repository, install the host collector:
 
-On the host server, from a checkout of this repository:
+   ```bash
+   sudo bash src/configure/host/install.sh
+   ```
 
-```bash
-sudo bash src/configure/host/install.sh
-```
+3. Open `http://<gadgetini-ip>/` for the settings page and `http://<gadgetini-ip>/dashboard` for
+   the dashboard (Grafana user `admin`, password `deepgadget`). Set the email server for alerts in
+   the settings page.
 
-Then install Grafana and import the dashboard and alert rules
-([src/gui/grafana](src/gui/grafana/README.md#setup)). Open `http://<gadgetini-ip>/` for settings
-and `http://<gadgetini-ip>/dashboard` for the dashboard.
-
-What each script changes, the systemd units and the USB network are described in
-[src/configure](src/configure/README.md).
+To prepare a new gadgetini board or restore one, run
+`sudo bash src/configure/gadgetini/install.sh dg5W` (or `dg5R`) from `/home/gadgetini/gadgetini`.
+What both scripts change is described in [src/configure](src/configure/README.md).
 
 ## Repository layout
 
@@ -104,13 +99,7 @@ What each script changes, the systemd units and the USB network are described in
 | [`src/configure/`](src/configure/README.md) | Install scripts and systemd units for gadgetini and the host |
 | `src/gui/gadgetini-cluster/` | Multi-node view (not installed by default) |
 | `src/util/` | `ggtntool.sh` command-line helper |
-| `docs/` | [Redis keys](docs/redis-keys.md), [alert thresholds](docs/thresholds.md) |
-
-## Security notes
-
-Redis has no password. `install.sh` makes it listen only on loopback and on the USB link to the
-host, so it cannot be reached from the management network
-([details](src/configure/README.md#redis-access)).
+| [`docs/`](docs/README.md) | Index of all documents, Redis keys, alert thresholds, diagrams |
 
 ## License
 
