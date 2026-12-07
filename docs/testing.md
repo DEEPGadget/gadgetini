@@ -37,7 +37,7 @@ redis-cli monitor
 ```
 
 The keys written are the coolant temperatures, flow, leak, level, air temperature and
-humidity, chassis stability, pump and fan PWM duty, and fan RPM. See
+humidity, pump and fan PWM duty, and fan RPM. See
 [redis-keys.md](redis-keys.md).
 
 ## Adding a key

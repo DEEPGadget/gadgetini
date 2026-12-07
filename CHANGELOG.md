@@ -18,7 +18,7 @@ First stable release.
 ### Features
 
 - **Single sensor collector** (`data_crawler.py`): coolant inlet/outlet temperatures
-  and ΔT, leak, level, estimated flow, chassis air temperature, humidity and vibration.
+  and ΔT, leak, level, estimated flow, chassis air temperature and humidity.
   The collector keeps running while the PCB is unreachable.
 - **Cooling control**: temperature-based fan curve over coolant, chassis and
   PCIe-switch sources (the highest requested duty wins), manual PWM mode, and live

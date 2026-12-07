@@ -5,7 +5,7 @@ systems in [DeepGadget](https://deepgadget.com/) servers (**dg5W**, **dg5R**).
 
 It runs on an ARM-based controller board mounted in the server and does five things:
 
-- reads the DLC sensors: coolant temperatures, leak, level, flow, chassis air and vibration
+- reads the DLC sensors: coolant temperatures, leak, level, flow, chassis air temperature and humidity
 - drives the pumps and fans through a custom RS485 control board (PCB), using a temperature-based fan curve
 - collects host telemetry (CPU, GPU, NPU, NIC, NVMe, PCIe switch) over a USB network link
 - shows live status on a 1.9" TFT display on the front of the chassis
@@ -25,7 +25,7 @@ It runs on an ARM-based controller board mounted in the server and does five thi
 | **Gen3** (PCB control board) | no ADS1256 on SPI | PCB over Modbus RTU | Fan curve ([`pcb_control.py`](src/exporter/pcb_control.py)) or manual PWM |
 | **Gen1–2** (legacy) | ADS1256 present | ADS1256 (SPI) | not controlled |
 
-Air temperature, humidity and chassis vibration come from sensors attached directly to gadgetini on
+Air temperature and humidity come from sensors attached directly to gadgetini on
 both generations. That lets one image run on both.
 
 On the Gen3 path, `data_crawler` runs a health check every cycle. While the PCB does not
@@ -33,7 +33,7 @@ answer, it skips the PCB poll and keeps collecting the directly attached sensors
 
 > **PCB power (Rev_C).** The current board is powered only from the mainboard 12 V rail.
 > Coolant, leak and level readings are therefore unavailable while the server is off. Air
-> temperature, humidity and vibration keep working because they are attached directly to gadgetini.
+> temperature and humidity keep working because they are attached directly to gadgetini.
 > Rev_D adds 5 V standby power.
 
 ## Hardware
@@ -44,7 +44,7 @@ answer, it skips the PCB poll and keeps collecting the directly attached sensors
 | Control board (Gen3) | Isolated RS485 Modbus RTU. 12 PWM channels: pump CH1–4 (1 kHz), fan CH5–12 (25 kHz). Tach inputs, NTC inputs CH13–16, leak (AIN), level (DIN) |
 | Display | Adafruit 1.9" 320×170 ST7789 TFT (SPI) |
 | Coolant sensors | 10k NTC × up to 4 (inlet1/outlet1/inlet2/outlet2), leak, level. Flow is estimated from pump duty |
-| Environment sensors | HDC302x, AHT20 or DHT11 (auto-detected). MPU6050 for chassis vibration (dg5W only) |
+| Environment sensors | HDC302x, AHT20 or DHT11 (auto-detected) |
 | Legacy ADC (Gen1–2) | Waveshare High-Precision AD/DA board (ADS1256) |
 | Host link | USB gadget Ethernet (`g_ether`). gadgetini `fd12:3456:789a:1::2`, host `fd12:3456:789a:1::1` |
 
