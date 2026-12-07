@@ -1,5 +1,5 @@
 #!/bin/bash
-# Redis setup for Gadgetini (Raspberry Pi side)
+# Redis setup for Gadgetini (gadgetini side)
 # Configures Redis to listen on the USB gadget IPv6 address so the host
 # can write sensor metrics over the USB network.
 set -e

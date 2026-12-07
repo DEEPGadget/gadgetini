@@ -8,11 +8,11 @@ for the details. This file lists only what is easy to get wrong.
 
 | Path | What |
 |---|---|
-| `src/exporter/` | `data_crawler.py` (Pi collector + fan curve), `data_crawler_host.py` (host collector), `sensor_exporter.py` (Prometheus :9003), PCB driver/control, `test/` fake-data scenarios |
+| `src/exporter/` | `data_crawler.py` (gadgetini collector + fan curve), `data_crawler_host.py` (host collector), `sensor_exporter.py` (Prometheus :9003), PCB driver/control, `test/` fake-data scenarios |
 | `src/display/` | TFT display: viewers, per-model profiles, `config.ini` |
 | `src/gui/gadgetini-web/` | Next.js 15 settings UI (:3001): fan curve, control mode, PWM, display screens, email alerts |
 | `src/gui/grafana/` | Grafana dashboards and alert rules per model. `<model>_dashboard_dev/build.py` splits and rebuilds the HTML panels |
-| `src/configure/` | systemd units (Pi / host), USB gadget network, Redis, nginx |
+| `src/configure/` | systemd units (gadgetini / host), USB gadget network, Redis, nginx |
 | `src/exporter/legacy/`, `src/gui/gadgetini-cluster/` | Old or experimental code. Not installed by the README |
 
 ## Rules that are easy to break

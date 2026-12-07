@@ -1,12 +1,12 @@
 # Redis keys
 
-Every component exchanges data through the Redis instance on the Pi (`localhost:6379`,
+Every component exchanges data through the Redis instance on gadgetini (`localhost:6379`,
 db 0). Keys use flat names. The constants for the keys `data_crawler` writes are in
 [`src/exporter/redis_keys.py`](../src/exporter/redis_keys.py).
 
 Writers:
 
-- **crawler**: `data_crawler.py` on the Pi
+- **crawler**: `data_crawler.py` on gadgetini
 - **host**: `data_crawler_host.py` on the host server, writing over the USB link
 - **web UI**: the Next.js settings UI
 

@@ -3,7 +3,7 @@
 gadgetini is the monitoring and cooling controller for the Direct Liquid Cooling (DLC)
 systems in [DeepGadget](https://deepgadget.com/) servers (**dg5W**, **dg5R**).
 
-It runs on a Raspberry Pi 4 mounted in the server and does five things:
+It runs on an ARM-based controller board mounted in the server and does five things:
 
 - reads the DLC sensors: coolant temperatures, leak, level, flow, chassis air and vibration
 - drives the pumps and fans through a custom RS485 control board (PCB), using a temperature-based fan curve
@@ -25,35 +25,35 @@ It runs on a Raspberry Pi 4 mounted in the server and does five things:
 | **Gen3** (PCB control board) | no ADS1256 on SPI | PCB over Modbus RTU | Fan curve ([`pcb_control.py`](src/exporter/pcb_control.py)) or manual PWM |
 | **Gen1–2** (legacy) | ADS1256 present | ADS1256 (SPI) | not controlled |
 
-Air temperature, humidity and chassis vibration come from sensors attached to the Pi on
+Air temperature, humidity and chassis vibration come from sensors attached directly to gadgetini on
 both generations. That lets one image run on both.
 
 On the Gen3 path, `data_crawler` runs a health check every cycle. While the PCB does not
-answer, it skips the PCB poll and keeps collecting the Pi-attached sensors.
+answer, it skips the PCB poll and keeps collecting the directly attached sensors.
 
 > **PCB power (Rev_C).** The current board is powered only from the mainboard 12 V rail.
 > Coolant, leak and level readings are therefore unavailable while the server is off. Air
-> temperature, humidity and vibration keep working because they are attached to the Pi.
+> temperature, humidity and vibration keep working because they are attached directly to gadgetini.
 > Rev_D adds 5 V standby power.
 
 ## Hardware
 
 | Part | Details |
 |---|---|
-| Compute | Raspberry Pi 4 Model B, Raspberry Pi OS 12 (bookworm, 64-bit) |
+| Controller | ARM-based board (arm64), Debian 12 (bookworm)-based OS |
 | Control board (Gen3) | Isolated RS485 Modbus RTU. 12 PWM channels: pump CH1–4 (1 kHz), fan CH5–12 (25 kHz). Tach inputs, NTC inputs CH13–16, leak (AIN), level (DIN) |
 | Display | Adafruit 1.9" 320×170 ST7789 TFT (SPI) |
 | Coolant sensors | 10k NTC × up to 4 (inlet1/outlet1/inlet2/outlet2), leak, level. Flow is estimated from pump duty |
 | Environment sensors | HDC302x, AHT20 or DHT11 (auto-detected). MPU6050 for chassis vibration (dg5W only) |
 | Legacy ADC (Gen1–2) | Waveshare High-Precision AD/DA board (ADS1256) |
-| Host link | USB gadget Ethernet (`g_ether`). Pi `fd12:3456:789a:1::2`, host `fd12:3456:789a:1::1` |
+| Host link | USB gadget Ethernet (`g_ether`). gadgetini `fd12:3456:789a:1::2`, host `fd12:3456:789a:1::1` |
 
 ## Installation
 
 The code expects the user `gadgetini` and a checkout at `/home/gadgetini/gadgetini`.
 The systemd units and several scripts use that path.
 
-### 1. Raspberry Pi
+### 1. gadgetini controller
 
 ```bash
 git clone https://github.com/DEEPGadget/gadgetini.git /home/gadgetini/gadgetini
@@ -96,7 +96,7 @@ sudo bash src/configure/redis/setup-redis.sh
 # Web UI
 (cd src/gui/gadgetini-web && npm ci && npm run build)
 
-# nginx: http://<pi>/ → web UI, http://<pi>/dashboard → Grafana dashboard for this model
+# nginx: http://<gadgetini-ip>/ → web UI, http://<gadgetini-ip>/dashboard → Grafana dashboard for this model
 sudo cp src/configure/nginx/default.conf /etc/nginx/sites-available/default
 sudo systemctl reload nginx
 ```
@@ -122,7 +122,7 @@ sudo systemctl enable --now redis-server data_crawler sensor_exporter \
     gadgetini_ui display_logo display_pannel usb-gadget-up
 ```
 
-### 2. Prometheus and Grafana (on the Pi)
+### 2. Prometheus and Grafana (on gadgetini)
 
 Add the exporter to `/etc/prometheus/prometheus.yml` and restart Prometheus:
 
@@ -177,7 +177,7 @@ is writing over the USB link.
 
 ## Services
 
-Units for the Pi are in [`src/configure/daemons/gadgetini/`](src/configure/daemons/gadgetini/):
+Units for gadgetini are in [`src/configure/daemons/gadgetini/`](src/configure/daemons/gadgetini/):
 
 | Unit | Type | Purpose |
 |---|---|---|
@@ -199,7 +199,7 @@ Units for the host are in [`src/configure/daemons/host/`](src/configure/daemons/
 | [`src/exporter/machine_config.py`](src/exporter/machine_config.py) | Coolant NTC channel map per model |
 | [`src/display/profiles/`](src/display/profiles/) | Sensors and screens shown on the TFT, per model |
 
-Most of these can also be changed in the web UI (`http://<pi>/`): fan curve, control
+Most of these can also be changed in the web UI (`http://<gadgetini-ip>/`): fan curve, control
 mode, manual PWM, display screens and email alerts.
 
 ## Documentation
@@ -214,9 +214,9 @@ mode, manual PWM, display screens and email alerts.
 
 gadgetini is meant for a trusted management network. Before deploying, keep in mind:
 
-- Change the default passwords of the Pi account and the Grafana `admin` user.
+- Change the default passwords of the gadgetini login account and the Grafana `admin` user.
 - The web UI on `:3001` has no login, and it can change fan and pump settings and reboot
-  the Pi. Do not expose it outside the management network.
+  gadgetini. Do not expose it outside the management network.
 - `setup-redis.sh` turns off Redis protected mode so the host can write over the USB link.
   Redis has no password, so keep port 6379 off untrusted networks.
 

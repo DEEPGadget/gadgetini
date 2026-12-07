@@ -44,7 +44,7 @@ display_main.py
 | `leak_alert_viewer.py` | Full-screen leak warning |
 | `draw_utils.py` | Text alignment, graph drawing, font cache |
 | `virtual_lcd.py` | OpenCV window that stands in for the LCD during development |
-| `gadgetini_manager.py` | Terminal UI (curses) for editing `config.ini` and profiles on the Pi |
+| `gadgetini_manager.py` | Terminal UI (curses) for editing `config.ini` and profiles on gadgetini |
 | `profiles/` | One profile per model: `<model>.py`, `<model>.json`, `<model>_default.json` |
 | `fonts/` | JetBrains Mono and JetBrains Mono Nerd Font (OFL-1.1) |
 
@@ -68,7 +68,7 @@ horizontal (320 x 170)                      vertical (170 x 320)
                                             +-----------------+
 ```
 
-The footer of the data box shows the Pi's IP address and the `version` string from `config.ini`.
+The footer of the data box shows gadgetini's IP address and the `version` string from `config.ini`.
 
 ## Viewers
 

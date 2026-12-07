@@ -13,7 +13,7 @@ First stable release.
 - DeepGadget **dg5W** (NVIDIA GPU) and **dg5R** (FuriosaAI RNGD NPU) servers
 - Gen3 PCB control board over RS485 Modbus RTU (board Rev_C), and the legacy Gen1–2
   ADS1256 sensor board. The backend is auto-detected at startup.
-- Raspberry Pi 4 Model B on Raspberry Pi OS 12 (bookworm)
+- ARM-based gadgetini controller (arm64) on a Debian 12 (bookworm)-based OS
 
 ### Features
 

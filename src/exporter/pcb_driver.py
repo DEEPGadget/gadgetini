@@ -53,7 +53,7 @@ def detect_backend():
 
     GADGETINI_BACKEND env var overrides auto-detect ('pcb' or 'legacy') — used on
     bench machines that have an ADS1256 attached but should run the PCB path. When
-    unset/'auto', auto-detect by ADS1256 presence (a Pi SPI board, deterministic and
+    unset/'auto', auto-detect by ADS1256 presence (an SPI add-on board, deterministic and
     independent of mainboard power): present = legacy (Gen1~2), absent = pcb (Gen3).
     """
     override = os.environ.get('GADGETINI_BACKEND', '').strip().lower()
@@ -67,7 +67,7 @@ def detect_backend():
 class PCBDriver:
     """Modbus client + sensor read + actuator write for the control board.
 
-    The serial port is a Pi UART, present regardless of PCB power, so it is opened
+    The serial port is an on-board UART, present regardless of PCB power, so it is opened
     once and reused; when the PCB is off, reads simply time out. The live baud/port
     is locked on the first response.
     """
@@ -233,7 +233,7 @@ class PCBDriver:
     def poll(self, rd):
         """One cycle: coolant_*, leak, level, flow, fan_rpm, pwm_duty.
 
-        Air temp/humidity are Pi-attached, not on the PCB, so they are not handled
+        Air temp/humidity are directly attached, not on the PCB, so they are not handled
         here. Returns True if every PCB read succeeded.
         """
         cfg = self.cfg

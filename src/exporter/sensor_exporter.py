@@ -1,8 +1,8 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
-# Redis Keys written by Gadgetini Pi side / monitored host side.
+# Redis Keys written by gadgetini side / monitored host side.
 # Writer column:
-#   gadget = Pi-side writer — control_board (hw with PCB) or data_crawler.py (legacy).
+#   gadget = gadgetini-side writer — control_board (hw with PCB) or data_crawler.py (legacy).
 #            All product lines will be consolidated onto control_board going forward.
 #   host   = data_crawler_host.py (the monitored host).
 #

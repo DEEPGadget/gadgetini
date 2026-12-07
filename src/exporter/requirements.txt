@@ -21,7 +21,7 @@ PyYAML                              # pcb_config.yaml (fan curve, wiring)
 pymodbus
 pyserial
 
-# RPi I2C / GPIO bridge — board, busio (used by HDC302x/DHT11 init)
+# I2C / GPIO bridge — board, busio (used by HDC302x/DHT11 init)
 adafruit-blinka
 
 # Optional environmental sensors (try/except graceful — missing package is OK)

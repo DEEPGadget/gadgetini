@@ -1,7 +1,7 @@
 [Unit]
 Description=Bring up gadgetini USB gadget network link
-# The NIC only exists after the Pi enumerates over USB, so bind to the device
-# unit rather than network-online.target. This also re-runs if the Pi is
+# The NIC only exists after gadgetini enumerates over USB, so bind to the device
+# unit rather than network-online.target. This also re-runs if gadgetini is
 # power-cycled and the interface reappears.
 BindsTo=sys-subsystem-net-devices-enxfef11ad36eb7.device
 After=sys-subsystem-net-devices-enxfef11ad36eb7.device
