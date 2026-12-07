@@ -9,7 +9,7 @@
 #   1. tools the host collector calls (lm-sensors, ipmitool, sg3-utils) and Python venv
 #   2. data_crawler_host.py in /opt/gadgetini
 #   3. USB network: fd12:3456:789a:1::1/64 on the gadgetini USB NIC
-#   4. systemd units
+#   4. systemd units (+ mlnx_interface_mgr@ template on hosts with a Mellanox NIC)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,9 +29,9 @@ step() { echo; echo "=== $* ==="; }
 # ── 1. packages ───────────────────────────────────────────────────────────
 step "1. Packages"
 if command -v apt-get >/dev/null; then
-    apt-get install -y python3-venv lm-sensors ipmitool sg3-utils
+    apt-get install -y python3-venv lm-sensors ipmitool sg3-utils pciutils
 elif command -v dnf >/dev/null; then
-    dnf install -y python3 lm_sensors ipmitool sg3_utils
+    dnf install -y python3 lm_sensors ipmitool sg3_utils pciutils
 else
     echo "  unknown package manager: install python3-venv, lm-sensors, ipmitool, sg3-utils by hand"
 fi
@@ -67,6 +67,12 @@ step "4. systemd units: ${UNITS[*]}"
 for u in "${UNITS[@]}"; do
     cp -f "$HERE/systemd/$u.service" /etc/systemd/system/
 done
+# NVIDIA (Mellanox) NIC, PCI vendor 15b3: interface manager template. It has no [Install]
+# section; the NIC driver's udev rule starts one instance per interface.
+if lspci -d 15b3: 2>/dev/null | grep -q .; then
+    cp -f "$HERE/systemd/mlnx_interface_mgr@.service" /etc/systemd/system/
+    echo "  Mellanox NIC found: mlnx_interface_mgr@.service copied"
+fi
 systemctl daemon-reload
 for u in "${UNITS[@]}"; do
     systemctl enable "$u.service"

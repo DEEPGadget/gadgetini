@@ -25,7 +25,7 @@ English and Korean (`app/i18n.js`).
 | `/api/system/reboot` | POST | `systemctl reboot` | Reboot gadgetini |
 
 Redis is reached through `lib/redis.js` (`REDIS_HOST`, `REDIS_PORT`, default `127.0.0.1:6379`).
-The meaning of every key is in [docs/redis-keys.md](../../../docs/redis-keys.md).
+The meaning of every key is in [src/exporter/redis-keys.md](../../exporter/redis-keys.md).
 
 `gadgetini_ui.service` has no `User=` line, so the app runs as root. The reboot, Grafana restart,
 `grafana.ini` and `nmcli` calls depend on that.

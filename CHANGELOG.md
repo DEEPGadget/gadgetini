@@ -38,9 +38,10 @@ First stable release.
 - License set to **LGPL-3.0-or-later**. Added `THIRD_PARTY_NOTICES.md` and the font
   license (`src/display/fonts/OFL.txt`).
 - Version unified to `1.0.0` in `src/display/config.ini` and the web UI.
-- Documentation reorganised: the top README gives the overview, and each component folder
-  has its own README with a diagram. `docs/README.md` indexes every document, and all
-  diagrams are in `docs/images/`. Removed placeholder and duplicate READMEs.
+- Documentation reorganised: the top README gives the overview and a user-level getting
+  started, and each component folder has its own README with a diagram. `docs/README.md`
+  indexes every document, and all diagrams are in `docs/images/`. The Redis key list moved to
+  `src/exporter/redis-keys.md` and the thresholds into the Grafana README. Removed placeholder and duplicate READMEs.
 - `src/exporter/requirements.txt` now lists `pymodbus`, `pyserial` and `PyYAML`.
 - Installation: one re-runnable script per side, `src/configure/gadgetini/install.sh` and
   `src/configure/host/install.sh`. They replace the separate USB, Redis and host setup scripts.
@@ -50,9 +51,9 @@ First stable release.
   `config.txt` is now extended instead of overwritten, and the Prometheus scrape job is added
   automatically.
 - systemd units: consistent descriptions, `After=redis-server.service`, `multi-user.target`.
-  `nvidia-pm.service` is installed only where `nvidia-smi` exists. Removed
-  `mlnx_interface_mgr@.service` (the NVIDIA/Mellanox NIC driver installs its own) and the
-  duplicate `src/gui/deamon/gadgetini_ui.service`.
+  `nvidia-pm.service` is installed only where `nvidia-smi` exists, and
+  `mlnx_interface_mgr@.service` only where a Mellanox NIC is present. Removed the duplicate
+  `src/gui/deamon/gadgetini_ui.service`.
 
 ### Security
 

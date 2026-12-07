@@ -2,7 +2,7 @@
 
 Every component exchanges data through the Redis instance on gadgetini (`localhost:6379`,
 db 0). Keys use flat names. The constants for the keys `data_crawler` writes are in
-[`src/exporter/redis_keys.py`](../src/exporter/redis_keys.py).
+[`redis_keys.py`](redis_keys.py).
 
 Writers:
 
@@ -51,8 +51,6 @@ Indexes are 0-based and physical: pump CH1–4 map to `_0`…`_3`, and fan CH5�
 | `manual_pwm_target_pump_{i}` | 0–1000 | Manual mode only. `0` turns the pump off. Any other value is clamped to the pump `[min_duty, max_duty]` |
 | `manual_pwm_target_fan_{i}` | 0–1000 | Manual mode only. Not clamped |
 
-In auto mode, the fan curve never goes below the `min_duty` of each source in `pcb_config.yaml`.
-
 ## Host telemetry (host)
 
 | Key | Unit | TTL | Notes |
@@ -69,7 +67,3 @@ In auto mode, the fan curve never goes below the `min_duty` of each source in `p
 | `nvme_{i}_name`, `nvme_{i}_temp`, `nvme_count` | °C | 60 s | `lm-sensors` composite temperature |
 | `pex_switch_temp_{bus}`, `pex_switch_temp_max` | °C | 15 s | Broadcom PEX89000 PCIe switches |
 | `pex_switch_count` | count | none | Board-presence flag for the fan curve. Deleted only when no switch is found |
-
-`sensor_exporter` exports GPU/NPU index `i` only when `i < gpu_count / npu_count` in
-`config.ini` **and** `*_temp_{i}` exists. The exported components are `gpu{i}` / `npu{i}`
-(Grafana selector: `component=~"(gpu|npu)[0-9]+"`).

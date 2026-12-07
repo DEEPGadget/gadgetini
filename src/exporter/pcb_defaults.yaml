@@ -18,7 +18,7 @@ fan_curve:
   # docstring; the short version:
   #
   # max_temp = the limit of the most heat-sensitive part in that metric's path,
-  #   cross-checked against docs/thresholds.md.
+  #   cross-checked against the thresholds in src/gui/grafana/README.md.
   #     chassis 40C  — mainboard is the most heat-sensitive part on the air path;
   #                    its non-operating range starts at 40C.
   #     coolant 65C  — PMP500 allowable coolant temperature is 60~75C; 65C is the

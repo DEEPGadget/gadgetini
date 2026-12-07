@@ -61,10 +61,10 @@ sudo bash src/configure/host/install.sh
 
 | Step | What it changes |
 |---|---|
-| 1. Packages | `lm-sensors`, `ipmitool`, `sg3-utils` (`apt` or `dnf`) |
+| 1. Packages | `lm-sensors`, `ipmitool`, `sg3-utils`, `pciutils` (`apt` or `dnf`) |
 | 2. Collector | Python venv in `/opt/gadgetini/venv` with `redis`, and `data_crawler_host.py` in `/opt/gadgetini/` |
 | 3. USB network | `fd12:3456:789a:1::1/64` on the gadgetini USB NIC (`enxfef11ad36eb7`). Adds a NetworkManager profile when NetworkManager runs |
-| 4. Units | Installs and starts the units in `host/systemd/`. `nvidia-pm.service` only when `nvidia-smi` is present |
+| 4. Units | Installs and starts the units in `host/systemd/`. `nvidia-pm.service` only when `nvidia-smi` is present; `mlnx_interface_mgr@.service` only when a Mellanox NIC is present |
 
 `nvidia-smi`, `furiosa-smi` and `mget_temp` come with the GPU, NPU and NIC drivers and are used when
 present.
@@ -91,20 +91,14 @@ From packages: `redis-server` (`:6379`), `nginx` (`:80`), `prometheus` (`:9090`)
 |---|---|---|
 | `data_crawler.service` | always on | Runs `data_crawler_host.py` as root |
 | `gadgetini_net_up.service` | oneshot | Sets `fd12:3456:789a:1::1` whenever the USB NIC appears |
-| `nvidia-pm.service` | oneshot | `nvidia-smi -pm 1` (GPU persistence mode) |
-
-## USB network
-
-gadgetini appears to the host as a USB Ethernet device (`g_ether`). The MAC addresses are fixed in
-`cmdline.txt`, so the host interface is always `enxfef11ad36eb7`. Both ends use fixed addresses in
-`fd12:3456:789a:1::/64`: gadgetini `::2`, host `::1`. The host collector writes to Redis at
-`[fd12:3456:789a:1::2]:6379`.
+| `nvidia-pm.service` | oneshot | `nvidia-smi -pm 1` (GPU persistence mode). Hosts with NVIDIA GPUs |
+| `mlnx_interface_mgr@.service` | per interface | Configures each Mellanox NIC interface; started by the NIC driver's udev rule. Hosts with a Mellanox NIC |
 
 ## Redis access
 
 Redis has no password. `install.sh` therefore limits where it listens: loopback, and the USB link
-address. The USB network exists only on the cable between gadgetini and its own host, so Redis is
-not reachable from the management network. Protected mode is off because it would also refuse the
+address `fd12:3456:789a:1::2` (the host is `::1`). The USB network exists only on the cable between
+gadgetini and its own host, so Redis is not reachable from the management network. Protected mode is off because it would also refuse the
 host; the `bind` line is what restricts access.
 
 ## Verify

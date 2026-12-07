@@ -58,7 +58,7 @@ Each source in `fan_curve.sources` maps one temperature to a duty, linear betwee
 any source. The shipped sources are coolant outlet, chassis air and the PCIe switch (the latter
 only when the host reports a switch board). The fan curve does not change the pumps: they run
 at `initial_pwm_duty`, clamped to `pump.min_duty`–`pump.max_duty`.
-The reasoning behind the anchors is in [docs/thresholds.md](../../docs/thresholds.md) and at the top
+The reasoning behind the anchors is in the [thresholds](../gui/grafana/README.md#thresholds) and at the top
 of `pcb_control.py`.
 
 ### `pcb_config.yaml`
@@ -107,7 +107,11 @@ exported, so missing sensors do not appear as zeros.
 dlc_system_sensor{server="dg5W",component="cooling",metric="inlet1_temp",unit="°C",extra=""} 31.2
 ```
 
-All Redis keys, units and writers are listed in [docs/redis-keys.md](../../docs/redis-keys.md).
+`sensor_exporter` exports GPU/NPU index `i` only when `i < gpu_count / npu_count` in
+`config.ini` **and** `*_temp_{i}` exists. The exported components are `gpu{i}` / `npu{i}`
+(Grafana selector: `component=~"(gpu|npu)[0-9]+"`).
+
+All Redis keys, units and writers are listed in [redis-keys.md](redis-keys.md).
 
 ## Testing without hardware
 
