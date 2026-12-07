@@ -5,7 +5,7 @@ Edit the layout here and regenerate; the SVG is the committed output.
 """
 import sys
 
-W, H = 1240, 960
+W, H = 1240, 1015
 F = "Segoe UI, Helvetica Neue, Arial, sans-serif"
 MONO = "Consolas, SFMono-Regular, Menlo, monospace"
 LINE = "#3B5B8C"
@@ -43,14 +43,17 @@ def card(x, y, w, h, label, color, service, line1, line2, line1_size=14):
     if service:
         service_badge(x + w / 2, y + 20, service)
     text(x + w / 2, y + 49, line1, size=line1_size, weight=700, fill="#111827", family=MONO)
-    text(x + w / 2, y + 67, line2, size=12, fill="#4B5563")
+    text(x + w / 2, y + 68, line2, size=12.5, weight=500, fill="#1F2937")
 
 
-def hw(x, y, w, h, title, sub):
-    add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#F8FAFC" stroke="#94A3B8" '
-        f'stroke-width="1.5" stroke-dasharray="5 4"/>')
-    text(x + w / 2, y + h / 2 - 4, title, size=13.5, weight=700, fill="#334155")
-    text(x + w / 2, y + h / 2 + 15, sub, size=11.5, fill="#64748B")
+def hw(x, y, w, h, title, lines):
+    """Hardware card: solid border, title, then what it senses or drives."""
+    add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#FFFFFF" stroke="#334155" '
+        f'stroke-width="1.6"/>')
+    text(x + w / 2, y + 24, title, size=15, weight=700, fill="#111827")
+    add(f'<line x1="{x + 12}" y1="{y + 34}" x2="{x + w - 12}" y2="{y + 34}" stroke="#CBD5E1"/>')
+    for i, s in enumerate(lines):
+        text(x + 14, y + 56 + i * 21, "• " + s, size=13, weight=500, fill="#111827", anchor="start")
 
 
 def pill(x, y, s, fill=LINE, size=11):
@@ -87,8 +90,8 @@ add('''<defs>
 </defs>''')
 add(f'<rect width="{W}" height="{H}" rx="24" fill="#F3F4F6"/>')
 
-panel(20, 20, 790, 920, "gadgetini · Raspberry Pi 4")
-panel(840, 20, 380, 920, "Host server · dg5W / dg5R")
+panel(20, 20, 790, 945, "gadgetini · Raspberry Pi 4")
+panel(840, 20, 380, 945, "Host server · dg5W / dg5R")
 
 # grid
 CW, CH = 200, 120
@@ -103,20 +106,19 @@ add(f'<rect x="{BX}" y="{BY}" width="{BW}" height="{BH}" rx="10" fill="#FFFFFF" 
     f'filter="url(#shadow)"/>')
 add(f'<path d="M{BX},{BY + 26} V{BY + 10} Q{BX},{BY} {BX + 10},{BY} H{BX + BW - 10} Q{BX + BW},{BY} '
     f'{BX + BW},{BY + 10} V{BY + 26} Z" fill="#E5E7EB"/>')
-for i, col in enumerate(("#F87171", "#FBBF24", "#34D399")):
-    add(f'<circle cx="{BX + 16 + i * 15}" cy="{BY + 13}" r="4.5" fill="{col}"/>')
-text(BX + 70, BY + 17.5, "web browser", size=12, weight=600, fill="#6B7280", anchor="start")
+text(BX + 16, BY + 17.5, "Web browser", size=12.5, weight=700, fill="#111827", anchor="start")
 
 
-def url_row(y, label, color, url):
+def url_row(y, label, color, url, target):
     add(f'<rect x="{BX + 14}" y="{y}" width="{BW - 28}" height="28" rx="14" fill="#F1F5F9" stroke="#E2E8F0"/>')
     add(f'<rect x="{BX + 18}" y="{y + 4}" width="92" height="20" rx="10" fill="{color}"/>')
     text(BX + 64, y + 18, label, size=11.5, weight=700, fill="#FFFFFF")
     text(BX + 124, y + 19, url, size=13.5, weight=600, fill="#111827", anchor="start", family=MONO)
+    text(BX + BW - 28, y + 19, "opens " + target, size=12.5, weight=700, fill="#111827", anchor="end")
 
 
-url_row(BY + 34, "Settings", "#1F2937", "http://[gadgetini IP]")
-url_row(BY + 68, "Dashboard", "#F2902F", "http://[gadgetini IP]/dashboard")
+url_row(BY + 34, "Settings", "#1F2937", "http://[gadgetini IP]", "Web UI")
+url_row(BY + 68, "Dashboard", "#F2902F", "http://[gadgetini IP]/dashboard", "Grafana")
 
 # ── row 1: Grafana, Web UI ────────────────────────────────────────────
 card(A, R1, CW, CH, "Grafana", "#F2902F", "grafana-server.service", ":3000", "dashboards · alert rules")
@@ -135,11 +137,6 @@ card(C, R3, CW, CH, "Display", GREEN, "display_pannel.service", "display_main.py
 # ── connectors (Pi) ───────────────────────────────────────────────────
 g1, g2 = R1 + CH + (R2 - R1 - CH) / 2, R2 + CH + (R3 - R2 - CH) / 2  # row-gap centre lines
 
-# browser -> Web UI (Settings URL), browser -> Grafana (Dashboard URL, via nginx /dashboard)
-path(f"M{WEB_X + WEB_W / 2},{BY + BH} L{WEB_X + WEB_W / 2},{R1 - 4}")
-path(f"M{cx[A]},{BY + BH} L{cx[A]},{R1 - 4}")
-pill(cx[A], (BY + BH + R1) / 2, "/dashboard", fill="#F2902F", size=10.5)
-pill(WEB_X + WEB_W / 2, (BY + BH + R1) / 2, "/", fill="#1F2937", size=10.5)
 # Web UI <-> Redis
 path(f"M{cx[B]},{R1 + CH + 4} L{cx[B]},{R2 - 4}", start=True)
 pill(cx[B] + 82, g1, "control · status")
@@ -155,30 +152,36 @@ path(f"M{cx[B]},{R3} L{cx[B]},{R2 + CH + 4}")
 # Redis -> Display
 path(f"M{B + 180},{R2 + CH} L{B + 180},{g2} L{cx[C]},{g2} L{cx[C]},{R3 - 4}")
 
-# ── attached hardware: what is sensed / driven ────────────────────────
-HY, HH = 807, 82
-add(f'<line x1="40" y1="{HY - 22}" x2="790" y2="{HY - 22}" stroke="#D1D5DB" stroke-dasharray="4 4"/>')
-text(530, HY - 30, "attached hardware", size=12, weight=600, fill="#6B7280", anchor="start")
-hw(40, HY, 165, HH, "Pumps & fans", "PWM drive · fan RPM")
-hw(222, HY, 175, HH, "Coolant loop", "temp in/out · leak · level")
-hw(414, HY, 160, HH, "Chassis", "air temp · humidity · vibration")
-hw(C + 10, HY, CW - 20, HH, "Front display", "status screen")
+# ── hardware level (band across both panels) ──────────────────────────
+BAND_Y, BAND_H = 772, 182
+add(f'<rect x="30" y="{BAND_Y}" width="{W - 60}" height="{BAND_H}" rx="16" fill="#E2E8F0" '
+    f'stroke="#475569" stroke-width="1.5"/>')
+add(f'<rect x="725" y="{BAND_Y - 14}" width="230" height="28" rx="8" fill="#334155"/>')
+text(840, BAND_Y + 5, "HARDWARE LEVEL", size=14, weight=800, fill="#FFFFFF")
+HY, HH, HWD = BAND_Y + 30, 138, 178
+HX0 = [40, 230, 420, 610]
+hw(HX0[0], HY, HWD, HH, "Pumps & fans", ["Pump speed (PWM)", "Fan speed (PWM)", "Fan RPM (tachometer)"])
+hw(HX0[1], HY, HWD, HH, "Coolant sensors", ["Inlet temp. (cold side)", "Outlet temp. (hot side)", "Leak detection",
+                                             "Coolant level"])
+hw(HX0[2], HY, HWD, HH, "Chassis sensors", ["Air temperature", "Air humidity", "Vibration (dg5W)"])
+hw(HX0[3], HY, HWD, HH, "Front display", ["Status screens", "Leak warning"])
 
-bus_y = R3 + CH + 38
+hc = [x + HWD / 2 for x in HX0]
+bus_y = R3 + CH + 32
 path(f"M{cx[B]},{bus_y} L{cx[B]},{R3 + CH + 4}")
-add(f'<path d="M122,{bus_y} L494,{bus_y}" stroke="{LINE}" stroke-width="3" fill="none"/>')
+add(f'<path d="M{hc[0]},{bus_y} L{hc[2]},{bus_y}" stroke="{LINE}" stroke-width="3" fill="none"/>')
 add(f'<circle cx="{cx[B]}" cy="{bus_y}" r="4.5" fill="{LINE}"/>')
-path(f"M122,{bus_y} L122,{HY - 4}", start=True)      # pumps & fans: drive + tach
-path(f"M309,{HY} L309,{bus_y + 4}")                   # coolant: sensed
-path(f"M494,{HY} L494,{bus_y + 4}")                   # chassis: sensed
-path(f"M{cx[C]},{R3 + CH} L{cx[C]},{HY - 4}")         # display -> screen
+path(f"M{hc[0]},{bus_y} L{hc[0]},{HY - 4}", start=True)   # pumps & fans: driven + RPM read back
+path(f"M{hc[1]},{HY} L{hc[1]},{bus_y + 4}")                # coolant: sensed
+path(f"M{hc[2]},{HY} L{hc[2]},{bus_y + 4}")                # chassis: sensed
+path(f"M{cx[C]},{R3 + CH} L{cx[C]},{HY - 4}")              # display -> screen
 
 # ── host side ─────────────────────────────────────────────────────────
 HX, HWID, HTOP, HHGT = 870, 320, 390, 265
 add(f'<rect x="{HX}" y="{HTOP}" width="{HWID}" height="{HHGT}" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>')
 service_badge(HX + HWID / 2, HTOP + 20, "data_crawler.service")
 text(HX + HWID / 2, HTOP + 49, "data_crawler_host.py", size=14, weight=700, fill="#111827", family=MONO)
-text(HX + HWID / 2, HTOP + 67, "host telemetry, every second", size=12, fill="#4B5563")
+text(HX + HWID / 2, HTOP + 68, "host telemetry, every second", size=12.5, weight=500, fill="#1F2937")
 chips = [("CPU · power", "#2F6E9E"), ("Memory", "#2F6E9E"), ("GPU", "#E58E1A"),
          ("NPU", "#E58E1A"), ("NIC link · temp", "#7C3AED"), ("NVMe temp", "#0F766E"),
          ("PCIe switch temp", "#0F766E")]
@@ -189,18 +192,20 @@ for i, (s, col) in enumerate(chips):
 add(f'<rect x="{HX + 6}" y="{HTOP + HHGT - 40}" width="{HWID - 12}" height="34" rx="7" fill="{GREEN}"/>')
 text(HX + HWID / 2, HTOP + HHGT - 17, "Host Crawler", size=15, weight=700, fill="#FFFFFF")
 
-# server
-SY = 745
-add(f'<rect x="{HX + 40}" y="{SY}" width="{HWID - 80}" height="150" rx="12" fill="#1F2937" filter="url(#shadow)"/>')
-for i in range(4):
-    add(f'<rect x="{HX + 60}" y="{SY + 18 + i * 22}" width="{HWID - 120}" height="14" rx="3" fill="#374151"/>')
+# server (hardware level)
+SY, SH = HY, HH
+add(f'<rect x="{HX + 30}" y="{SY}" width="{HWID - 60}" height="{SH}" rx="10" fill="#1F2937" '
+    f'stroke="#334155" stroke-width="1.6"/>')
+for i in range(3):
+    add(f'<rect x="{HX + 50}" y="{SY + 16 + i * 22}" width="{HWID - 100}" height="14" rx="3" fill="#374151"/>')
     for j in range(6):
-        add(f'<circle cx="{HX + HWID - 80 - j * 12}" cy="{SY + 25 + i * 22}" r="2.5" '
-            f'fill="{"#34D399" if j == 0 else "#6B7280"}"/>')
-add(f'<path d="M{HX + 40},{SY + 116} H{HX + HWID - 40} V{SY + 138} Q{HX + HWID - 40},{SY + 150} '
-    f'{HX + HWID - 52},{SY + 150} H{HX + 52} Q{HX + 40},{SY + 150} {HX + 40},{SY + 138} Z" fill="#38BDF8"/>')
-text(HX + HWID / 2, SY + 139, "dg5W / dg5R", size=16, weight=700, fill="#0F172A")
+        add(f'<circle cx="{HX + HWID - 62 - j * 12}" cy="{SY + 23 + i * 22}" r="2.5" '
+            f'fill="{"#34D399" if j == 0 else "#9CA3AF"}"/>')
+add(f'<path d="M{HX + 30},{SY + SH - 38} H{HX + HWID - 30} V{SY + SH - 10} Q{HX + HWID - 30},{SY + SH} '
+    f'{HX + HWID - 40},{SY + SH} H{HX + 40} Q{HX + 30},{SY + SH} {HX + 30},{SY + SH - 10} Z" fill="#38BDF8"/>')
+text(HX + HWID / 2, SY + SH - 13, "Host server · dg5W / dg5R", size=15, weight=700, fill="#0F172A")
 path(f"M{HX + HWID / 2},{SY} L{HX + HWID / 2},{HTOP + HHGT + 4}")
+pill(HX + HWID / 2, (SY + HTOP + HHGT) / 2, "nvidia-smi · furiosa-smi · sensors · ipmi", size=10.5)
 
 # host -> Redis over the USB link (enters Redis from the right)
 uy = R2 + 60
@@ -208,10 +213,7 @@ path(f"M{HX},{uy} L{B + CW + 4},{uy}")
 pill((B + CW + C + CW) / 2 + 20, uy, "USB network · IPv6")
 
 # ── legend ────────────────────────────────────────────────────────────
-service_badge(150, 922, "name.service")
-text(222, 926, "= systemd service", size=12, fill="#4B5563", anchor="start")
-add(f'<rect x="372" y="914" width="26" height="16" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="4 3"/>')
-text(406, 926, "= hardware attached to the Pi", size=12, fill="#4B5563", anchor="start")
-
+service_badge(150, 990, "name.service")
+text(222, 994.5, "= runs as a systemd service", size=13, weight=600, fill="#111827", anchor="start")
 add("</svg>")
 open(sys.argv[1], "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
