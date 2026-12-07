@@ -91,7 +91,7 @@ add('''<defs>
 add(f'<rect width="{W}" height="{H}" rx="24" fill="#F3F4F6"/>')
 
 panel(20, 20, 790, 880, "gadgetini")
-HPX, HPW, HPY = 840, 345, 290
+HPX, HPW, HPY = 840, 345, 310
 panel(HPX, HPY, HPW, 900 - HPY, "Host server")
 
 # grid
@@ -188,7 +188,7 @@ path(f"M{hc[2]},{HY} V{yl[2]} H{ex[2]} V{CB + 4}")
 path(f"M{cx[C]},{R3 + CH} V{HY - 4}")
 
 # ── host side ─────────────────────────────────────────────────────────
-HX, HWID, HTOP, HHGT = HPX + 20, 305, HPY + 62, 268
+HX, HWID, HTOP, HHGT = HPX + 20, 305, HPY + 62, 262
 add(f'<rect x="{HX}" y="{HTOP}" width="{HWID}" height="{HHGT}" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>')
 service_badge(HX + HWID / 2, HTOP + 20, "data_crawler.service")
 text(HX + HWID / 2, HTOP + 49, "data_crawler_host.py", size=14, weight=700, fill="#111827", family=MONO)
