@@ -47,6 +47,8 @@ First stable release.
   below 10% (alert included), memory critical below 10% on the panels, coolant low-side bands
   on the graphs, InfiniBand NIC bands exclusive (>105 / >115°C) as in the alert.
 - `src/exporter/requirements.txt` now lists `pymodbus`, `pyserial` and `PyYAML`.
+- Python packages and the Grafana HTML panel plugin are pinned to the tested versions, listed
+  in `docs/versions.md`.
 - Installation: one re-runnable script per side, `src/configure/gadgetini/install.sh` and
   `src/configure/host/install.sh`. They replace the separate USB, Redis and host setup scripts.
   `gadgetini/grafana.sh` installs Grafana 11.2.2, sets the admin password and imports the

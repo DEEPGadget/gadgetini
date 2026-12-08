@@ -18,6 +18,6 @@ sudo sed -i 's/;defalut_theme = dark/default_theme = light/g' /etc/grafana/grafa
 sudo sed -i 's/default_theme = dark/default_theme = light/g' /etc/grafana/grafana.ini
 sudo sed -i 's/;default_theme = light/default_theme = light/g' /etc/grafana/grafana.ini
 
-sudo grafana-cli plugins install gapit-htmlgraphics-panel
+sudo grafana-cli plugins install gapit-htmlgraphics-panel 2.2.3
 
 sudo systemctl restart grafana-server

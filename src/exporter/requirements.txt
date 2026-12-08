@@ -1,5 +1,8 @@
 # gadgetini exporter — runtime dependencies.
 #
+# Versions are pinned to the ones tested for the release. Change them together
+# with docs/versions.md.
+#
 # Setup:
 #   sudo pip3 install --break-system-packages -r requirements.txt
 #   (the systemd units run the system python3, so packages go there)
@@ -10,26 +13,26 @@
 # It needs RPi.GPIO + spidev (listed below).
 
 # Core — data_crawler*.py / sensor_exporter.py
-redis
-jsons
-rich
-prometheus-client
-numpy
-PyYAML                              # pcb_config.yaml (fan curve, wiring)
+redis==5.2.1
+jsons==1.6.3
+rich==15.0.0
+prometheus-client==0.21.0
+numpy==1.24.2
+PyYAML==6.0.3                       # pcb_config.yaml (fan curve, wiring)
 
 # PCB control board — Modbus RTU over RS485
-pymodbus
-pyserial
+pymodbus==3.13.0
+pyserial==3.5
 
 # I2C / GPIO bridge — board, busio (used by HDC302x/DHT11 init)
-adafruit-blinka
+adafruit-blinka==8.49.0
 
 # Optional environmental sensors (try/except graceful — missing package is OK)
-adafruit-circuitpython-hdc302x      # HDC302x temp/humidity (deterministic I2C 0x44)
-adafruit-circuitpython-ahtx0        # AHT20 temp/humidity (Adafruit #4566, I2C 0x38; HDC302x 대체)
-adafruit-circuitpython-dht          # DHT11 temp/humidity (fallback)
-mpu6050-raspberrypi                 # MPU6050 gyro (dg5W only)
+adafruit-circuitpython-hdc302x==1.0.10 # HDC302x temp/humidity (deterministic I2C 0x44)
+adafruit-circuitpython-ahtx0==1.0.30 # AHT20 temp/humidity (Adafruit #4566, I2C 0x38; HDC302x 대체)
+adafruit-circuitpython-dht==4.0.5   # DHT11 temp/humidity (fallback)
+mpu6050-raspberrypi==1.2            # MPU6050 gyro (dg5W only)
 
 # ADS1256 driver deps
-RPi.GPIO
-spidev
+RPi.GPIO==0.7.1a4
+spidev==3.5

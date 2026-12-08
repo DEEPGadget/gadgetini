@@ -1,7 +1,9 @@
-numpy
-Pillow
-redis
-opencv-python
-adafruit-blinka
-adafruit-circuitpython-rgb-display
-RPi.GPIO
+# Versions are pinned to the ones tested for the release. Change them together
+# with docs/versions.md.
+numpy==1.24.2
+Pillow==9.4.0
+redis==5.2.1
+opencv-python==4.11.0.86
+adafruit-blinka==8.49.0
+adafruit-circuitpython-rgb-display==3.12.6
+RPi.GPIO==0.7.1a4

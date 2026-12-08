@@ -25,6 +25,7 @@ All documents of this repository, by topic. Diagrams are in [images/](images/).
 |---|---|
 | [Redis keys](../src/exporter/README.md#redis-keys) | Every key and which component writes it |
 | [Thresholds](../src/gui/grafana/README.md#thresholds) | Normal / Warning / Critical bands shared by the dashboards, alerts and fan curve |
+| [Software versions](versions.md) | Tested versions of the OS, services and packages, and where each is set |
 | [Third-party notices](../THIRD_PARTY_NOTICES.md) | Licenses of bundled and used components |
 
 ## Diagrams
