@@ -74,10 +74,10 @@ read them. Each box with a `.service` badge is a systemd unit.
 Open these addresses in a web browser on the management network, with `<gadgetini-ip>` replaced
 by the IP address of gadgetini:
 
-| Page | Address |
-|---|---|
-| Settings (Web UI) | `http://<gadgetini-ip>/` |
-| Dashboard (Grafana) | `http://<gadgetini-ip>/dashboard` |
+| Page | Address | What it is for |
+|---|---|---|
+| Settings | `http://<gadgetini-ip>/` | Set the cooling control (fan curve, manual PWM), the display screens, the server model, the email server for alerts and the IP address, and reboot gadgetini |
+| Dashboard | `http://<gadgetini-ip>/dashboard` | Watch the coolant, chassis and host values live and over time, and see which alerts are firing |
 
 ## Repository layout
 
