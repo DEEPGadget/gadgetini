@@ -1,117 +1,49 @@
-# SPDX-FileCopyrightText: 2021 ladyada for Adafruit Industries
-# SPDX-License-Identifier: MIT
+"""Boot splash: show the logo on the TFT until display_pannel.service takes over.
 
+Run once at boot by display_logo.service. The orientation comes from [DISPLAY] in config.ini.
 """
-Be sure to check the learn guides for more usage information.
-
-This example is for use on (Linux) computers that are using CPython with
-Adafruit Blinka to support CircuitPython libraries. CircuitPython does
-not support PIL/pillow (python imaging library)!
-
-Author(s): Melissa LeBlanc-Williams for Adafruit Industries
-"""
-
-import digitalio
-import board
 import configparser
-import busio
 import os
-from PIL import Image, ImageDraw
-from adafruit_rgb_display import ili9341
-from adafruit_rgb_display import st7789  # pylint: disable=unused-import
-from adafruit_rgb_display import hx8357  # pylint: disable=unused-import
-from adafruit_rgb_display import st7735  # pylint: disable=unused-import
-from adafruit_rgb_display import ssd1351  # pylint: disable=unused-import
-from adafruit_rgb_display import ssd1331  # pylint: disable=unused-import
 
-# Configuration for CS and DC pins (these are PiTFT defaults):)))))
-cs_pin = digitalio.DigitalInOut(board.D18)
-dc_pin = digitalio.DigitalInOut(board.D26)
-reset_pin = digitalio.DigitalInOut(board.D13)
+from PIL import Image
 
-# Config for display baudrate (default max is 24mhz):
-BAUDRATE = 24000000
+from config import st7789, spi, cs_pin, dc_pin, reset_pin, BAUDRATE
 
-# Setup SPI bus using hardware SPI:
-spi = busio.SPI(board.SCK_1,board.MOSI_1,board.MISO_1)
+HERE = os.path.dirname(os.path.abspath(__file__))
 
-# Config for display baudrate (default max is 24mhz):
-BAUDRATE = 24000000
+# 1.9" ST7789 panel: 170 x 320, shifted 35 columns in the controller's memory.
+PANEL_WIDTH, PANEL_HEIGHT, PANEL_X_OFFSET = 170, 320, 35
 
-# Read config.ini from the same directory as this script
-config = configparser.ConfigParser()
-config_file = os.path.join(os.path.dirname(__file__), 'config.ini')
-config.read(config_file)
 
-# Get orientation from config.ini (assuming a section like [display])
-orientation = config['DISPLAY']['orientation'].lower()
+def cover(image, size):
+    """Scale the image until it covers size, then cut the overflow equally from both sides."""
+    w, h = size
+    if w * image.height < h * image.width:      # image is wider than the screen
+        scaled = (image.width * h // image.height, h)
+    else:
+        scaled = (w, image.height * w // image.width)
+    image = image.resize(scaled, Image.BICUBIC)
+    left, top = (scaled[0] - w) // 2, (scaled[1] - h) // 2
+    return image.crop((left, top, left + w, top + h))
 
-# Set image path and rotation based on orientation
-if orientation == 'horizontal':
-    image_path = "/home/gadgetini/gadgetini/src/display/logo_horizontal.jpg"
-    rotation = 270
-else:
-    image_path = "/home/gadgetini/gadgetini/src/display/logo_vertical.jpg"
-    rotation = 180
 
-# pylint: disable=line-too-long
-# Create the display:
-# disp = st7789.ST7789(spi, rotation=90,                            # 2.0" ST7789
-# disp = st7789.ST7789(spi, height=240, y_offset=80, rotation=180,  # 1.3", 1.54" ST7789
-# disp = st7789.ST7789(spi, rotation=90, width=135, height=240, x_offset=53, y_offset=40, # 1.14" ST7789
-# disp = st7789.ST7789(spi, rotation=90, width=172, height=320, x_offset=34, # 1.47" ST7789
-disp = st7789.ST7789(spi, rotation=rotation, width=170, height=320, x_offset=35, # 1.9" ST7789
-# disp = hx8357.HX8357(spi, rotation=180,                           # 3.5" HX8357
-# disp = st7735.ST7735R(spi, rotation=90,                           # 1.8" ST7735R
-# disp = st7735.ST7735R(spi, rotation=270, height=128, x_offset=2, y_offset=3,   # 1.44" ST7735R
-# disp = st7735.ST7735R(spi, rotation=90, bgr=True, width=80,       # 0.96" MiniTFT Rev A ST7735R
-# disp = st7735.ST7735R(spi, rotation=90, invert=True, width=80,    # 0.96" MiniTFT Rev B ST7735R
-# x_offset=26, y_offset=1,
-# disp = ssd1351.SSD1351(spi, rotation=180,                         # 1.5" SSD1351
-# disp = ssd1351.SSD1351(spi, height=96, y_offset=32, rotation=180, # 1.27" SSD1351
-# disp = ssd1331.SSD1331(spi, rotation=180,                         # 0.96" SSD1331
-#disp = ili9341.ILI9341(
-    cs=cs_pin,
-    dc=dc_pin,
-    rst=reset_pin,
-    baudrate=BAUDRATE)
-# pylint: enable=line-too-long
+def main():
+    ini = configparser.ConfigParser()
+    ini.read(os.path.join(HERE, "config.ini"))
+    horizontal = ini.get("DISPLAY", "orientation", fallback="vertical").lower() == "horizontal"
+    logo, rotation = ("logo_horizontal.jpg", 270) if horizontal else ("logo_vertical.jpg", 180)
 
-# Create blank image for drawing.
-# Make sure to create image with mode 'RGB' for full color.
-if disp.rotation % 180 == 90:
-    height = disp.width  # we swap height/width to rotate it to landscape!
-    width = disp.height
-else:
-    width = disp.width  # we swap height/width to rotate it to landscape!
-    height = disp.height
-image = Image.new("RGB", (width, height))
+    disp = st7789.ST7789(spi, rotation=rotation, width=PANEL_WIDTH, height=PANEL_HEIGHT,
+                         x_offset=PANEL_X_OFFSET, cs=cs_pin, dc=dc_pin, rst=reset_pin,
+                         baudrate=BAUDRATE)
+    # At 90 and 270 degrees the screen is wider than it is tall.
+    if disp.rotation % 180 == 90:
+        size = (disp.height, disp.width)
+    else:
+        size = (disp.width, disp.height)
 
-# Get drawing object to draw on image.
-draw = ImageDraw.Draw(image)
+    disp.image(cover(Image.open(os.path.join(HERE, logo)).convert("RGB"), size))
 
-# Draw a black filled box to clear the image.
-draw.rectangle((0, 0, width, height), outline=0, fill=(0, 0, 0))
-disp.image(image)
 
-image = Image.open(image_path)
-
-# Scale the image to the smaller screen dimension
-image_ratio = image.width / image.height
-screen_ratio = width / height
-if screen_ratio < image_ratio:
-    scaled_width = image.width * height // image.height
-    scaled_height = height
-else:
-    scaled_width = width
-    scaled_height = image.height * width // image.width
-image = image.resize((scaled_width, scaled_height), Image.BICUBIC)
-
-# Crop and center the image
-x = scaled_width // 2 - width // 2
-y = scaled_height // 2 - height // 2
-image = image.crop((x, y, x + width, y + height))
-
-# Display image
-disp.image(image)
-exit()
+if __name__ == "__main__":
+    main()

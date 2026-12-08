@@ -1,0 +1,415 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="933" viewBox="0 0 1240 933">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.12"/>
+  </filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#3B5B8C"/>
+  </marker>
+  <marker id="arrowS" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto">
+    <path d="M10,0 L0,5 L10,10 z" fill="#3B5B8C"/>
+  </marker>
+</defs>
+<rect width="1240" height="933" rx="24" fill="#F3F4F6"/>
+<rect x="20" y="20" width="860" height="858" rx="22" fill="#FFFFFF" fill-opacity="0.72" stroke="#E5E7EB"/>
+<rect x="38" y="36" width="224.79999999999998" height="32" rx="8" fill="#4B5563"/>
+<text x="150.39999999999998" y="57" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">gadgetini · src/exporter</text>
+<rect x="905" y="192" width="315" height="686" rx="22" fill="#FFFFFF" fill-opacity="0.72" stroke="#E5E7EB"/>
+<rect x="923" y="208" width="118.19999999999999" height="32" rx="8" fill="#4B5563"/>
+<text x="982.1" y="229" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Host server</text>
+<rect x="40" y="78" width="240" height="120" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="46" y="158" width="228" height="34" rx="7" fill="#1F2937"/>
+<text x="160.0" y="181.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Web UI</text>
+<rect x="81.0" y="88" width="158.0" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="93.0" cy="98" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="168.0" y="102" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">gadgetini_ui.service</text>
+<text x="160.0" y="127" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">Next.js</text>
+<text x="160.0" y="146" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="middle">settings page</text>
+<rect x="320" y="78" width="240" height="120" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="326" y="158" width="228" height="34" rx="7" fill="#E6522C"/>
+<text x="440.0" y="181.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Prometheus</text>
+<rect x="367.4" y="88" width="145.2" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="379.4" cy="98" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="448.0" y="102" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">prometheus.service</text>
+<text x="440.0" y="127" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">metrics store</text>
+<text x="440.0" y="146" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="middle">pulls /metrics</text>
+<rect x="600" y="78" width="240" height="120" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="606" y="158" width="228" height="34" rx="7" fill="#5DBB63"/>
+<text x="720.0" y="181.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Exporter</text>
+<rect x="631.4" y="88" width="177.20000000000002" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="643.4" cy="98" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="728.0" y="102" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">sensor_exporter.service</text>
+<text x="720.0" y="127" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700" fill="#111827" text-anchor="middle">sensor_exporter.py</text>
+<text x="720.0" y="146" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="middle">serves /metrics</text>
+<path d="M40,254 H228 L240,266 V366 H40 Z" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" filter="url(#shadow)"/>
+<path d="M228,254 V266 H240" fill="none" stroke="#475569" stroke-width="1.5"/>
+<text x="140.0" y="276" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">pcb_config.yaml</text>
+<text x="140.0" y="296" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">control board settings:</text>
+<text x="140.0" y="314" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">Modbus port, wiring, pumps</text>
+<text x="140.0" y="332" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">fan curve (Web UI edits it)</text>
+<text x="140.0" y="350" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#1F2937" text-anchor="middle">Reset → pcb_defaults.yaml</text>
+<rect x="600" y="254" width="240" height="120" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="606" y="334" width="228" height="34" rx="7" fill="#D82C20"/>
+<text x="720.0" y="357.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Redis</text>
+<rect x="641.0" y="264" width="158.0" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="653.0" cy="274" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="728.0" y="278" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">redis-server.service</text>
+<text x="720.0" y="303" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">key-value store</text>
+<text x="720.0" y="322" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="middle">sensor cache</text>
+<rect x="30" y="420" width="820" height="214" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="361.0" y="430" width="158.0" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="373.0" cy="440" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="448.0" y="444" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">data_crawler.service</text>
+<text x="440.0" y="467" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700" fill="#111827" text-anchor="middle">data_crawler.py  —  one loop, every cycle_seconds (1 s)</text>
+<rect x="40" y="482" width="240" height="100" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
+<text x="52" y="503" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="start">pcb_control.py</text>
+<text x="52" y="524" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Fan curve: highest source wins</text>
+<text x="52" y="543" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Manual PWM from Redis</text>
+<text x="52" y="562" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Reloads pcb_config.yaml</text>
+<rect x="320" y="482" width="240" height="100" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
+<text x="332" y="503" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="start">pcb_driver.py</text>
+<text x="332" y="524" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Picks the board at start</text>
+<text x="332" y="543" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Health check, Modbus poll</text>
+<text x="332" y="562" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Writes pump and fan duty</text>
+<rect x="600" y="482" width="240" height="100" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
+<text x="612" y="503" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#111827" text-anchor="start">dlc_sensors.py</text>
+<text x="612" y="524" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Air temperature, humidity</text>
+<text x="612" y="543" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Coolant from ADS1256 board</text>
+<text x="612" y="562" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827" text-anchor="start">• Used with either board</text>
+<rect x="36" y="594" width="808" height="34" rx="7" fill="#5DBB63"/>
+<text x="440.0" y="617" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Data Crawler</text>
+<path d="M280,532.0 H316" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M140.0,198 V250" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M262,202 V314 H596" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrowS)"/>
+<rect x="348.5" y="304" width="183.0" height="20" rx="10" fill="#3B5B8C"/>
+<text x="440.0" y="318" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">control_mode · manual PWM</text>
+<path d="M140,366 V416" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M720.0,254 V202" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M600,138.0 H564" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M720.0,420 V378" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="300" y="694" width="560" height="170" rx="14" fill="#E8EDF3"/>
+<text x="312" y="712" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="start">HW</text>
+<rect x="320" y="720" width="240" height="134" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>
+<text x="440.0" y="744" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">Control board (PCB)</text>
+<line x1="332" y1="754" x2="548" y2="754" stroke="#CBD5E1"/>
+<text x="334" y="776" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Coolant temperature (NTC)</text>
+<text x="334" y="797" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Leak, coolant level</text>
+<text x="334" y="818" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Pump and fan PWM</text>
+<text x="334" y="839" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Fan RPM (tachometer)</text>
+<rect x="600" y="720" width="240" height="134" rx="10" fill="#FFFFFF" stroke="#334155" stroke-width="1.6"/>
+<text x="720.0" y="744" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#111827" text-anchor="middle">Attached sensors</text>
+<line x1="612" y1="754" x2="828" y2="754" stroke="#CBD5E1"/>
+<text x="614" y="776" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Air temperature</text>
+<text x="614" y="797" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Air humidity</text>
+<text x="614" y="818" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" fill="#111827" text-anchor="start">• Legacy ADS1256 board</text>
+<path d="M440.0,638 V716" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrowS)"/>
+<rect x="378.2" y="654.0" width="123.6" height="20" rx="10" fill="#3B5B8C"/>
+<text x="440.0" y="668.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">RS485 Modbus RTU</text>
+<path d="M720.0,720 V638" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="681.3" y="654.0" width="77.4" height="20" rx="10" fill="#3B5B8C"/>
+<text x="720.0" y="668.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">I2C · SPI</text>
+<rect x="925" y="254" width="275" height="262" rx="12" fill="#FFFFFF" filter="url(#shadow)"/>
+<rect x="983.5" y="264" width="158.0" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="995.5" cy="274" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="1070.5" y="278" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">data_crawler.service</text>
+<text x="1062.5" y="303" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">data_crawler_host.py</text>
+<text x="1062.5" y="322" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#1F2937" text-anchor="middle">host telemetry, every second</text>
+<rect x="936.5" y="338" width="120" height="26" rx="6" fill="#2F6E9E"/>
+<text x="996.5" y="355.32" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">CPU · power</text>
+<rect x="1068.5" y="338" width="120" height="26" rx="6" fill="#2F6E9E"/>
+<text x="1128.5" y="355.32" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Memory</text>
+<rect x="936.5" y="371" width="120" height="26" rx="6" fill="#E58E1A"/>
+<text x="996.5" y="388.32" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">GPU</text>
+<rect x="1068.5" y="371" width="120" height="26" rx="6" fill="#E58E1A"/>
+<text x="1128.5" y="388.32" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">NPU</text>
+<rect x="936.5" y="404" width="120" height="26" rx="6" fill="#7C3AED"/>
+<text x="996.5" y="421.32" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">NIC link · temp</text>
+<rect x="1068.5" y="404" width="120" height="26" rx="6" fill="#0F766E"/>
+<text x="1128.5" y="421.32" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">NVMe temp</text>
+<rect x="1002.5" y="437" width="120" height="26" rx="6" fill="#0F766E"/>
+<text x="1062.5" y="454.32" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">PCIe switch temp</text>
+<rect x="931" y="476" width="263" height="34" rx="7" fill="#5DBB63"/>
+<text x="1062.5" y="499" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Host Crawler</text>
+<path d="M925,314 H844" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="917" y="694" width="291" height="170" rx="14" fill="#E8EDF3"/>
+<text x="929" y="712" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="start">HW</text>
+<g transform="translate(950,720) scale(0.85)">
+<path d="M12,20 V8 a6,6 0 0 1 6,-6 H48 a6,6 0 0 1 6,6 V20" fill="none" stroke="#111827" stroke-width="5"/>
+<rect x="0" y="18" width="66" height="116" rx="3" fill="#151A22" stroke="#2B3340"/>
+<rect x="3" y="21" width="60" height="5" rx="1" fill="#232A35"/>
+<rect x="3" y="126" width="60" height="5" rx="1" fill="#232A35"/>
+<circle cx="33.0" cy="23.5" r="2" fill="#9CA3AF"/>
+<circle cx="5" cy="32.0" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="32.0" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="32.0" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="36.6" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="36.6" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="36.6" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="41.2" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="41.2" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="41.2" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="45.8" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="45.8" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="45.8" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="50.4" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="50.4" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="50.4" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="55.0" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="55.0" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="55.0" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="59.599999999999994" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="59.599999999999994" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="59.599999999999994" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="64.19999999999999" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="64.19999999999999" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="64.19999999999999" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="68.8" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="68.8" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="68.8" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="73.4" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="73.4" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="73.4" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="78.0" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="78.0" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="78.0" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="82.6" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="82.6" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="82.6" r="1.1" fill="#2E3644"/>
+<circle cx="5" cy="87.19999999999999" r="1.1" fill="#2E3644"/>
+<circle cx="9" cy="87.19999999999999" r="1.1" fill="#2E3644"/>
+<circle cx="13" cy="87.19999999999999" r="1.1" fill="#2E3644"/>
+<rect x="19" y="31.0" width="43" height="5" rx="0.8" fill="#232A35"/>
+<rect x="19" y="37.2" width="43" height="5" rx="0.8" fill="#232A35"/>
+<rect x="19" y="43.4" width="43" height="5" rx="0.8" fill="#232A35"/>
+<rect x="19" y="49.6" width="43" height="5" rx="0.8" fill="#232A35"/>
+<rect x="23.0" y="50.800000000000004" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="31.5" y="50.800000000000004" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="40.0" y="50.800000000000004" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="48.5" y="50.800000000000004" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="19" y="55.8" width="43" height="5" rx="0.8" fill="#232A35"/>
+<rect x="23.0" y="57.0" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="31.5" y="57.0" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="40.0" y="57.0" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="48.5" y="57.0" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="19" y="62.0" width="43" height="5" rx="0.8" fill="#232A35"/>
+<rect x="23.0" y="63.2" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="31.5" y="63.2" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="40.0" y="63.2" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="48.5" y="63.2" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="19" y="68.2" width="43" height="5" rx="0.8" fill="#232A35"/>
+<rect x="23.0" y="69.4" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="31.5" y="69.4" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="40.0" y="69.4" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="48.5" y="69.4" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="19" y="74.4" width="43" height="5" rx="0.8" fill="#232A35"/>
+<rect x="23.0" y="75.60000000000001" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="31.5" y="75.60000000000001" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="40.0" y="75.60000000000001" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="48.5" y="75.60000000000001" width="6" height="2.6" rx="0.5" fill="#5B6573"/>
+<rect x="4" y="88" width="8" height="15" rx="1" fill="#0B0F14" stroke="#2B3340" stroke-width="0.8"/>
+<rect x="13" y="88" width="8" height="15" rx="1" fill="#0B0F14" stroke="#2B3340" stroke-width="0.8"/>
+<rect x="4" y="105" width="8" height="15" rx="1" fill="#0B0F14" stroke="#2B3340" stroke-width="0.8"/>
+<rect x="13" y="105" width="8" height="15" rx="1" fill="#0B0F14" stroke="#2B3340" stroke-width="0.8"/>
+<rect x="25" y="98" width="11" height="10" rx="1" fill="#3A4351"/>
+<rect x="41" y="84" width="20" height="40" rx="1.5" fill="#0B0F14" stroke="#2B3340" stroke-width="0.8"/>
+<rect x="43" y="87" width="6" height="5" rx="0.6" fill="#9CA3AF"/>
+<rect x="52" y="87" width="4" height="5" rx="0.6" fill="#3B82F6"/>
+<rect x="43" y="94" width="6" height="5" rx="0.6" fill="#9CA3AF"/>
+<rect x="52" y="94" width="4" height="5" rx="0.6" fill="#3B82F6"/>
+<rect x="43" y="101" width="6" height="5" rx="0.6" fill="#9CA3AF"/>
+<rect x="52" y="101" width="4" height="5" rx="0.6" fill="#3B82F6"/>
+<rect x="44" y="109" width="10" height="4" rx="1" fill="#2563EB"/>
+<rect x="10" y="134" width="4" height="4" fill="#111827"/>
+<rect x="6" y="137" width="12" height="9" rx="3" fill="#111827"/>
+<rect x="52" y="134" width="4" height="4" fill="#111827"/>
+<rect x="48" y="137" width="12" height="9" rx="3" fill="#111827"/>
+</g>
+<g transform="translate(1022,744) scale(0.85)">
+<rect x="0" y="14" width="8" height="80" rx="1.5" fill="#111827"/>
+<rect x="2.5" y="20" width="3" height="16" rx="1.5" fill="#F3F4F6"/>
+<rect x="2.5" y="44" width="3" height="16" rx="1.5" fill="#F3F4F6"/>
+<rect x="2.5" y="68" width="3" height="16" rx="1.5" fill="#F3F4F6"/>
+<rect x="192" y="14" width="8" height="80" rx="1.5" fill="#111827"/>
+<rect x="194.5" y="20" width="3" height="16" rx="1.5" fill="#F3F4F6"/>
+<rect x="194.5" y="44" width="3" height="16" rx="1.5" fill="#F3F4F6"/>
+<rect x="194.5" y="68" width="3" height="16" rx="1.5" fill="#F3F4F6"/>
+<rect x="8" y="0" width="184" height="108" rx="3" fill="#151A22" stroke="#2B3340"/>
+<rect x="8" y="0" width="184" height="6" rx="2" fill="#0B0F14"/>
+<rect x="13.0" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="18.85" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="24.7" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="30.549999999999997" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="36.4" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="42.25" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="48.099999999999994" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="53.949999999999996" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="59.8" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="65.65" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="71.5" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="77.35" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="83.19999999999999" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="89.05" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="94.89999999999999" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="100.75" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="106.6" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="112.44999999999999" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="118.3" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="124.14999999999999" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="130.0" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="135.85" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="141.7" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="147.54999999999998" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="153.39999999999998" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="159.25" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="165.1" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="170.95" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="176.79999999999998" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="182.64999999999998" y="9" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="13.0" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="18.85" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="24.7" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="30.549999999999997" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="36.4" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="42.25" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="48.099999999999994" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="53.949999999999996" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="59.8" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="65.65" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="71.5" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="77.35" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="83.19999999999999" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="89.05" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="94.89999999999999" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="100.75" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="106.6" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="112.44999999999999" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="118.3" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="124.14999999999999" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="130.0" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="135.85" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="141.7" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="147.54999999999998" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="153.39999999999998" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="159.25" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="165.1" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="170.95" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="176.79999999999998" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="182.64999999999998" y="14" width="3.6" height="3.4" fill="#2E3644"/>
+<rect x="14.0" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="16.0" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="16.0" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="16.0" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="16.0" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="27.6" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="29.6" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="29.6" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="29.6" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="29.6" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="41.2" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="43.2" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="43.2" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="43.2" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="43.2" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="54.8" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="56.8" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="56.8" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="56.8" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="56.8" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="68.4" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="70.4" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="70.4" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="70.4" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="70.4" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="82.0" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="84.0" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="84.0" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="84.0" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="84.0" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="95.6" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="97.6" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="97.6" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="97.6" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="97.6" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="109.2" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="111.2" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="111.2" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="111.2" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="111.2" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="122.8" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="124.8" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="124.8" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="124.8" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="124.8" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="136.39999999999998" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="138.39999999999998" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="138.39999999999998" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="138.39999999999998" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="138.39999999999998" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="150.0" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="152.0" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="152.0" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="152.0" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="152.0" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="163.6" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="165.6" y="25" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="165.6" y="34" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="165.6" y="43" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="165.6" y="52" width="3.6" height="7" rx="0.6" fill="#5B6573"/>
+<rect x="177.2" y="22" width="8.5" height="44" rx="0.8" fill="#232A35"/>
+<rect x="179.2" y="25" width="4.5" height="2" fill="#2E3644"/>
+<rect x="179.2" y="29" width="4.5" height="2" fill="#2E3644"/>
+<rect x="179.2" y="33" width="4.5" height="2" fill="#2E3644"/>
+<rect x="179.2" y="37" width="4.5" height="2" fill="#2E3644"/>
+<rect x="179.2" y="41" width="4.5" height="2" fill="#2E3644"/>
+<rect x="179.2" y="45" width="4.5" height="2" fill="#2E3644"/>
+<rect x="179.2" y="49" width="4.5" height="2" fill="#2E3644"/>
+<rect x="179.2" y="53" width="4.5" height="2" fill="#2E3644"/>
+<rect x="179.2" y="57" width="4.5" height="2" fill="#2E3644"/>
+<rect x="179.2" y="61" width="4.5" height="2" fill="#2E3644"/>
+<rect x="14" y="70" width="74" height="17" rx="1.5" fill="#0B0F14" stroke="#2B3340" stroke-width="0.8"/>
+<rect x="114" y="70" width="72" height="17" rx="1.5" fill="#0B0F14" stroke="#2B3340" stroke-width="0.8"/>
+<rect x="17.0" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="17.0" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="22.8" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="22.8" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="28.6" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="28.6" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="34.4" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="34.4" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="40.2" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="40.2" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="46.0" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="46.0" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="51.8" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="51.8" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="57.6" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="57.6" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="63.4" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="63.4" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="69.19999999999999" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="69.19999999999999" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="75.0" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="75.0" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="80.8" y="73" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="80.8" y="79" width="3.4" height="3.4" fill="#2E3644"/>
+<rect x="152" y="75" width="9" height="7" rx="1" fill="#9CA3AF"/>
+<rect x="164" y="75" width="9" height="7" rx="1" fill="#9CA3AF"/>
+<circle cx="19" cy="98" r="3.6" fill="none" stroke="#9CA3AF" stroke-width="1.4"/>
+<rect x="30" y="93" width="5" height="10" rx="0.8" fill="#3B82F6"/>
+<rect x="38" y="93" width="5" height="10" rx="0.8" fill="#3B82F6"/>
+<rect x="50" y="94" width="15" height="8" rx="1.5" fill="#2563EB"/>
+<rect x="72" y="93" width="9" height="9" rx="1" fill="#9CA3AF"/>
+<rect x="83" y="93" width="9" height="9" rx="1" fill="#9CA3AF"/>
+<rect x="94" y="93" width="9" height="9" rx="1" fill="#9CA3AF"/>
+<rect x="140" y="90" width="22" height="13" rx="1" fill="#3A4351"/>
+</g>
+<path d="M1062.5,694 V520" fill="none" stroke="#3B5B8C" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="943.25" y="595.0" width="238.5" height="20" rx="10" fill="#3B5B8C"/>
+<text x="1062.5" y="609.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">nvidia/furiosa-smi · sensors · ipmi</text>
+<rect x="58.599999999999994" y="896" width="106.80000000000001" height="20" rx="10" fill="#E0EAFF" stroke="#BFD0FF"/>
+<circle cx="70.6" cy="906" r="4.5" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-dasharray="2.2 1.3"/>
+<text x="120" y="910" font-family="Consolas, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#1E3A8A" text-anchor="middle">name.service</text>
+<text x="172" y="910.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827" text-anchor="start">= systemd service</text>
+<path d="M328.4,896 H342.4 L348.4,902 V916 H328.4 Z" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+<text x="356.4" y="910.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="600" fill="#111827" text-anchor="start">= config file</text>
+</svg>

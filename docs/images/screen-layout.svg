@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="505" viewBox="0 0 800 505">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.12"/>
+  </filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#3B5B8C"/>
+  </marker>
+  <marker id="arrowS" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto">
+    <path d="M10,0 L0,5 L10,10 z" fill="#3B5B8C"/>
+  </marker>
+</defs>
+<rect width="800" height="505" rx="24" fill="#F3F4F6"/>
+<rect x="40" y="130" width="420.0" height="232.5" rx="14" fill="#1F2937"/>
+<rect x="50" y="140" width="400.0" height="212.5" rx="4" fill="#0B1220"/>
+<text x="250.0" y="386.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">horizontal · 320 × 170</text>
+<rect x="62.5" y="155.625" width="181.25" height="181.25" rx="6" fill="#111827" stroke="#38BDF8" stroke-width="1.5"/>
+<polyline points="70.5,277.5 88.86111111111111,264.375 107.22222222222223,270.9375 125.58333333333334,251.25 143.94444444444446,238.125 162.30555555555554,244.6875 180.66666666666669,225.0 199.02777777777777,231.5625 217.38888888888889,211.875 235.75,218.4375" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+<text x="153.125" y="177.625" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#E5E7EB" text-anchor="middle">graph box</text>
+<text x="153.125" y="330.875" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#CBD5E1" text-anchor="middle">145 × 145</text>
+<rect x="256.25" y="155.625" width="181.25" height="181.25" rx="6" fill="#111827" stroke="#F59E0B" stroke-width="1.5"/>
+<text x="266.25" y="179.625" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" fill="#F9FAFB" text-anchor="start">Title</text>
+<text x="266.25" y="219.625" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="700" fill="#FBBF24" text-anchor="start">42.5 °C</text>
+<text x="266.25" y="243.625" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#E5E7EB" text-anchor="start">sub values</text>
+<line x1="264.25" y1="310.875" x2="429.5" y2="310.875" stroke="#374151"/>
+<text x="266.25" y="327.875" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#CBD5E1" text-anchor="start">IP</text>
+<text x="427.5" y="327.875" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#CBD5E1" text-anchor="end">version</text>
+<rect x="530" y="30" width="232.5" height="420.0" rx="14" fill="#1F2937"/>
+<rect x="540" y="40" width="212.5" height="400.0" rx="4" fill="#0B1220"/>
+<text x="646.25" y="474.0" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">vertical · 170 × 320</text>
+<rect x="555.625" y="52.5" width="181.25" height="181.25" rx="6" fill="#111827" stroke="#38BDF8" stroke-width="1.5"/>
+<polyline points="563.625,174.375 581.9861111111111,161.25 600.3472222222222,167.8125 618.7083333333334,148.125 637.0694444444445,135.0 655.4305555555555,141.5625 673.7916666666666,121.875 692.1527777777778,128.4375 710.5138888888889,108.75 728.875,115.3125" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+<text x="646.25" y="74.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" fill="#E5E7EB" text-anchor="middle">graph box</text>
+<text x="646.25" y="227.75" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#CBD5E1" text-anchor="middle">145 × 145</text>
+<rect x="555.625" y="246.25" width="181.25" height="181.25" rx="6" fill="#111827" stroke="#F59E0B" stroke-width="1.5"/>
+<text x="565.625" y="270.25" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" fill="#F9FAFB" text-anchor="start">Title</text>
+<text x="565.625" y="310.25" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="700" fill="#FBBF24" text-anchor="start">42.5 °C</text>
+<text x="565.625" y="334.25" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#E5E7EB" text-anchor="start">sub values</text>
+<line x1="563.625" y1="401.5" x2="728.875" y2="401.5" stroke="#374151"/>
+<text x="565.625" y="418.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#CBD5E1" text-anchor="start">IP</text>
+<text x="726.875" y="418.5" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#CBD5E1" text-anchor="end">version</text>
+</svg>

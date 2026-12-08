@@ -18,13 +18,6 @@ import {
 
 const STRINGS = {
   en: {
-    // === Header / Reboot ===
-    reboot: "Gadgetini Reboot",
-    rebooting: "Rebooting...",
-    reboot_confirm: "System will reboot. Proceed?",
-    reboot_sent: "Reboot command sent. The system may go down shortly.",
-    reboot_failed: "Failed to reboot",
-
     // === Sidebar ===
     settings: "Settings",
 
@@ -154,13 +147,6 @@ const STRINGS = {
     service_inactive_tooltip: "PCB is not connected",
   },
   ko: {
-    // === Header / Reboot ===
-    reboot: "Gadgetini 재부팅",
-    rebooting: "재부팅 중...",
-    reboot_confirm: "시스템이 재부팅됩니다. 계속할까요?",
-    reboot_sent: "재부팅 명령이 전송되었습니다. 곧 시스템이 종료됩니다.",
-    reboot_failed: "재부팅 실패",
-
     // === Sidebar ===
     settings: "설정",
 

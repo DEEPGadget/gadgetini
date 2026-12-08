@@ -16,7 +16,9 @@ Issuing an API token (if you get a 403 error):
   Grafana UI → Administration → Service Accounts → Add service account
   Role: Admin → Add token → copy the token and pass it via --token option
 
-Default: http://localhost:3000  admin/deepgadget
+Default host: http://localhost:3000, user: admin.
+The password is never stored here: pass --password, set GRAFANA_PASSWORD,
+or enter it at the prompt.
 """
 
 import json
@@ -25,6 +27,8 @@ import urllib.request
 import urllib.error
 import argparse
 import base64
+import getpass
+import os
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).parent
@@ -236,7 +240,8 @@ def main():
                         help="Alert JSON files to import (default: dg5R_alert.json dg5W_alert.json)")
     parser.add_argument("--host", default="http://localhost:3000")
     parser.add_argument("--user", default="admin")
-    parser.add_argument("--password", default="deepgadget")
+    parser.add_argument("--password", default=os.environ.get("GRAFANA_PASSWORD"),
+                        help="Grafana password (default: $GRAFANA_PASSWORD, else prompt)")
     parser.add_argument("--token", default=None, help="Grafana API token (use instead of --user/--password, recommended on 403 errors)")
     parser.add_argument("--datasource-uid", default=None, help="Prometheus datasource UID (auto-detected if not specified)")
     parser.add_argument("--delete", action="store_true", help="Delete existing rules then reimport")
@@ -245,6 +250,8 @@ def main():
     args = parser.parse_args()
 
     host = args.host
+    if not args.token and not args.password:
+        args.password = getpass.getpass(f"Grafana password for {args.user}@{host}: ")
     auth = make_auth(args.user, args.password, args.token)
     # Resolve relative paths against the grafana root directory
     files = [str(GRAFANA_DIR / f) if not Path(f).is_absolute() else f for f in args.files]

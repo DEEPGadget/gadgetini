@@ -1,0 +1,20 @@
+[Unit]
+Description=Bring up gadgetini USB gadget network link
+# The NIC only exists after gadgetini enumerates over USB, so bind to the device
+# unit rather than network-online.target. This also re-runs if gadgetini is
+# power-cycled and the interface reappears.
+BindsTo=sys-subsystem-net-devices-enxfef11ad36eb7.device
+After=sys-subsystem-net-devices-enxfef11ad36eb7.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# `ip` lives in /sbin on Rocky and /usr/sbin on Ubuntu -> resolve via PATH.
+# `addr replace` is a no-op when NetworkManager already owns the same address,
+# which is why this is safe on Desktop as well as Server.
+# No ExecStop: tearing the address down would yank it out from under NM.
+ExecStart=/bin/sh -c 'ip link set dev enxfef11ad36eb7 up'
+ExecStart=/bin/sh -c 'ip -6 addr replace fd12:3456:789a:1::1/64 dev enxfef11ad36eb7'
+
+[Install]
+WantedBy=sys-subsystem-net-devices-enxfef11ad36eb7.device

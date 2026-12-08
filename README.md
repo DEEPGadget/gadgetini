@@ -1,178 +1,109 @@
 # gadgetini
 
-gadgetini is a server monitoring system specialized for Direct Liquid Cooling (DLC) systems in [DeepGadget](https://deepgadget.com/) servers (dg5W / dg5R). It collects DLC sensor data on a Raspberry Pi 4 B+, drives a physical TFT status display, runs a fan/pump controller via a custom RS485 control board (PCB), and exposes Prometheus metrics + a Next.js configuration web UI.
+gadgetini is the monitoring and cooling controller for the Direct Liquid Cooling (DLC) systems in
+[DeepGadget](https://deepgadget.com/) servers (**dg5W**, **dg5R**). It runs on an ARM-based
+controller board mounted in the server.
 
-![manycore_logo_black (3)](https://github.com/user-attachments/assets/2e65773a-b1cc-46ee-8831-7d3d95a5b798)
+- Reads the coolant and chassis sensors, and drives the pumps and fans with a temperature-based fan curve
+- Collects host telemetry (CPU, GPU, NPU, NIC, NVMe, PCIe switch) over a USB network link
+- Shows live status on a TFT display on the front of the chassis
+- Serves a web settings page, Grafana dashboards and email alerts
 
-## Quick Start
-
-```bash
-git clone https://github.com/DEEPGadget/gadgetini.git /home/gadgetini/gadgetini
-cd /home/gadgetini/gadgetini
-
-# Enable the collector + supporting services (see Installation for the full list)
-sudo cp src/configure/daemons/gadgetini/*.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now redis data_crawler sensor_exporter
-```
-
-A single `data_crawler.service` collects sensor data. It **auto-detects the backend at
-startup** — no bootstrap/probe service is involved:
-
-- **ADS1256 present** (legacy Gen1~2 hw) → reads coolant NTC over the ADS1256 (SPI).
-- **ADS1256 absent** (Gen3 control-board hw) → talks to the PCB over Modbus RTU and
-  tracks PCB liveness with a per-cycle health check.
-
-Either way, air temp/humidity and chassis gyro come from Pi-attached sensors, so the
-same image runs on both hardware generations.
-
-Verify:
-
-```bash
-sudo journalctl -u data_crawler.service -n 20
-redis-cli mget coolant_temp_inlet1 coolant_leak comm_status
-curl -s http://localhost:9003/metrics | grep dlc_system_sensor | head
-```
+**Contents:** [Architecture](#architecture) · [Components](#components) ·
+[Getting started](#getting-started) · [Repository layout](#repository-layout) ·
+[License](#license)
 
 ## Architecture
 
-```
- HOST (dg5W)              GADGETINI (Raspberry Pi 4)
-                          ┌─────────────────────────────────────────────┐
-┌──────────────┐          │ ┌──────────┐    ┌──────────────┐           │
-│data_crawler_ │─USB Net─▶│ │          │◀───│ data_crawler │           │
-│host.py       │ TCP/IPv6 │ │  Redis   │    │  (single)    │           │
-│(CPU/GPU/NIC) │          │ │          │    │  auto-detect:│           │
-└──────────────┘          │ │          │    │   PCB Modbus ┼─RS485────── PCB control board
-                          │ │          │    │   or ADS1256 ┼─SPI──────── ADS1256 (legacy hw)
-                          │ │          │    │   + Pi env   ┼─I2C/GPIO─── HDC302x/DHT11, MPU6050
-                          │ └────┬─────┘    └──────────────┘           │
-                          │      │                                     │
-                          │      ▼                                     │
-                          │ ┌────────┐   ┌──────────┐                  │
-                          │ │  TFT   │   │ Exporter │                  │
-                          │ │Display │   │  :9003   │                  │
-                          │ └────────┘   └────┬─────┘                  │
-                          │                   ▼                        │
-                          │ ┌─────────┐  ┌──────────┐  ┌────────┐     │
-                          │ │Next.js  │  │Prometheus│─▶│Grafana │     │
-                          │ │UI :3001 │  │  :9090   │  │ :3000  │     │
-                          │ └─────────┘  └──────────┘  └────────┘     │
-                          └─────────────────────────────────────────────┘
-```
+![gadgetini architecture](docs/images/architecture.svg)
 
-### Single collector, runtime backend detection
+All components on gadgetini exchange data through Redis. The Data Crawler writes sensor values,
+the Host Crawler writes host telemetry over the USB link, and the Exporter, Display and Web UI
+read them. Each box with a `.service` badge is a systemd unit.
 
-`data_crawler.py` selects its backend once at startup via
-[`pcb_driver.detect_backend()`](src/exporter/pcb_driver.py), which keys off ADS1256
-presence (a Pi SPI board, deterministic and independent of mainboard power):
+## Components
 
-- **PCB path** — `pcb_driver.PCBDriver` opens the Modbus serial port and runs a cheap
-  per-cycle `health_check()`. When the PCB answers it polls coolant/leak/level/flow and
-  applies the fan curve ([`pcb_control.FanCurveController`](src/exporter/pcb_control.py));
-  when it does not, the loop skips the PCB poll but keeps collecting Pi-attached sensors.
-- **Legacy path** — `dlc_sensors.poll_coolant()` reads coolant NTC from the ADS1256.
+### Data Crawler · [src/exporter](src/exporter/README.md)
 
-There is no `pcb_bootstrap` / `pcb_watcher` / `control_board` service and no systemd
-`Conflicts=` — backend selection and PCB liveness live entirely inside `data_crawler.py`.
+- `data_crawler.py`: one loop every second. Reads coolant temperature, leak and level from the
+  control board or, on older units, the ADS1256 board (detected at startup), and air temperature and
+  humidity from directly attached sensors.
+- Fan curve: the fans follow the highest duty requested by coolant, chassis and PCIe switch
+  temperatures. Manual PWM mode is switched from the Web UI.
+- `pcb_config.yaml` holds the Modbus settings, fan curve and wiring, and is reloaded while running.
+- Keeps running while the control board is off, so air values keep updating.
 
-> **Power note (Rev_C vs Rev_D).** On the current board (**Rev_C**) the PCB is powered
-> only by the mainboard 12V rail, so it is off whenever the server is off — coolant/leak/
-> level sensing requires the mainboard to be on, while air temp/humidity and gyro stay
-> available because they are Pi-attached. The next board (**Rev_D**) adds 5V standby so the
-> PCB can sense continuously; those env sensors then migrate onto the PCB.
+### Host Crawler · [src/exporter](src/exporter/README.md#host-crawler-data_crawler_hostpy)
 
-## Hardware
+- `data_crawler_host.py` runs on the host server every second and writes CPU, memory, GPU, NPU,
+  NIC, NVMe and PCIe switch values into gadgetini's Redis over the USB network.
+- Values expire when the host stops, so gadgetini never shows stale host data.
 
-- **Compute**: Raspberry Pi 4 B+ (Raspbian 12 bookworm)
-- **PCB control board** (Gen3 hw): isolated RS485 Modbus RTU, 12 PWM channels (TIM1 1 kHz pump × 4, TIM2 25 kHz fan × 4, TIM8 25 kHz fan × 4), pulse tach inputs, ADC, DIN/AIN
-- **Display**: Adafruit 1.9" 320×170 ST7789 TFT
-- **Cooling sensors** (via PCB): 10k NTC × up to 4 (inlet1/outlet1/inlet2/outlet2), liquid leak (AIN), liquid level (DIN), waterflow (estimated from pump duty)
-- **Environment sensors** (Pi-attached, both hw generations): DHT11 or HDC302x (auto-detect, RPi I²C/GPIO), MPU6050 gyro for chassis stability (dg5W only)
-- **Legacy ADC** (Gen1~2 hw only): Waveshare High-Precision AD/DA (ADS1256, SPI)
+### Display · [src/display](src/display/README.md)
 
-## Services
+- Cycles through screens (viewers) on the 320 × 170 TFT, each with a live graph and the current
+  values, plus 24-hour history graphs.
+- A full-screen warning takes over while a coolant leak is detected.
+- Which sensors and screens exist is defined per model in `profiles/<model>.json`; which screens
+  rotate is set in `config.ini`.
 
-All systemd units in [src/configure/daemons/gadgetini/](src/configure/daemons/gadgetini/):
+### Exporter · [src/exporter](src/exporter/README.md#exporter-sensor_exporterpy)
 
-| Service | Type | Purpose |
+- `sensor_exporter.py` publishes the Redis values as the Prometheus metric `dlc_system_sensor` on
+  `:9003`. Prometheus scrapes it and Grafana reads from Prometheus.
+
+### Grafana · [src/gui/grafana](src/gui/grafana/README.md)
+
+- Dashboard at `http://<gadgetini-ip>/dashboard`; nginx redirects to the dashboard of the
+  configured model.
+- Alert rules for cooling, environment, compute and InfiniBand NIC, sent by email.
+
+### Web UI · [src/gui/gadgetini-web](src/gui/gadgetini-web/README.md)
+
+- Settings page at `http://<gadgetini-ip>/` (Next.js behind nginx), in English and Korean.
+- Control mode and manual PWM, fan curve, display screens, server model, email alert server,
+  IP address.
+
+### Installation and services · [src/configure](src/configure/README.md)
+
+- One install script for gadgetini and one for the host server. They set up the packages, boot
+  configuration, USB network link, Redis, nginx, Prometheus, Grafana and the systemd units.
+
+## Getting started
+
+Open these addresses in a web browser on the management network, with `<gadgetini-ip>` replaced
+by the IP address of gadgetini:
+
+| Page | Address | What it is for |
 |---|---|---|
-| `redis.service` | always-on | Sensor cache |
-| `data_crawler.service` | always-on | Unified collector — auto-detects PCB Modbus or legacy ADS1256, drives fan curve, writes to Redis |
-| `sensor_exporter.service` | always-on | Prometheus endpoint on `:9003` |
-| `gadgetini_ui.service` | always-on | Next.js config UI on `:3001` |
-| `display_pannel.service` | always-on | TFT live status loop |
-| `display_logo.service` | oneshot | Boot splash on TFT |
-| `usb-gadget-up.service` | oneshot | NetworkManager up for the USB gadget link to the host |
+| Settings | `http://<gadgetini-ip>/` | Set the cooling control (fan curve, manual PWM), the display screens, the server model, the email server for alerts and the IP address |
+| Dashboard | `http://<gadgetini-ip>/dashboard` | Watch the coolant, chassis and host values live and over time, and see which alerts are firing |
 
-PCB port/baud is auto-resolved by `data_crawler` from [pcb_config.yaml](src/exporter/pcb_config.yaml) (tries `/dev/serial0`, `/dev/ttyUSB0` at 115200/9600), so a board on a non-default baud still connects without config edits.
+## Repository layout
 
-## Redis Keys
+| Path | Contents |
+|---|---|
+| [`src/exporter/`](src/exporter/README.md) | Data Crawler, Host Crawler, Exporter, fake-data tests |
+| [`src/display/`](src/display/README.md) | TFT display program, model profiles, fonts |
+| [`src/gui/grafana/`](src/gui/grafana/README.md) | Dashboards, alert rules, import and branding tools |
+| [`src/gui/gadgetini-web/`](src/gui/gadgetini-web/README.md) | Web UI |
+| [`src/configure/`](src/configure/README.md) | Install scripts and systemd units for gadgetini and the host |
+| `src/gui/gadgetini-cluster/` | Multi-node view (not installed by default) |
+| `src/util/` | `ggtntool.sh` command-line helper |
+| [`docs/`](docs/README.md) | Index of all documents, and all diagrams |
 
-Flat naming, consumed by `sensor_exporter`:
+## License
 
-| Key | Unit | Source |
-|---|---|---|
-| `coolant_temp_inlet1` / `inlet2` | °C | NTC via PCB (IR 28 / IR 31) or ADS1256 |
-| `coolant_temp_outlet1` / `outlet2` | °C | NTC via PCB (IR 29 / IR 30) or ADS1256 |
-| `coolant_delta_t1` / `delta_t2` | °C | Computed; SET only when both ends valid |
-| `coolant_leak` | 0/1 | PCB AIN (1 = leak) |
-| `coolant_level` | 0/1 | PCB DIN (1 = OK) |
-| `coolant_flow_lpm` | L/min | Estimated from pump duty + topology multiplier |
-| `fan_rpm_{i}` | RPM | Pulse tach × 30 (0-based index) |
-| `pwm_duty_pump_{i}` / `pwm_duty_fan_{i}` | 0–1000 | PWM duty readback (0-based index) |
-| `air_temp` / `air_humit` | °C / %RH | DHT11 or HDC302x (Pi I²C/GPIO) |
-| `chassis_stabil` | 0/1 | MPU6050 (dg5W only) |
-| `comm_status` | ok/timeout/disconnected | PCB Modbus health |
-| `comm_consecutive_failures` | count | Rolling failure counter |
-| `host_stat` | 0/1 | Host TTL key presence (USB gadget link) |
+Copyright (C) 2025-2026 MANYCORESOFT Co., Ltd. (DeepGadget)
 
-## Installation
+gadgetini is free software: you can redistribute it and/or modify it under the terms of the GNU
+Lesser General Public License as published by the Free Software Foundation, either version 3 of
+the License, or (at your option) any later version. See [COPYING.LESSER](COPYING.LESSER) and
+[COPYING](COPYING).
 
-```bash
-# Dependencies (Raspbian 12)
-sudo apt install -y redis-server python3-pip nodejs npm
-sudo pip3 install pymodbus pyserial redis pyyaml jsons rich \
-                  prometheus_client adafruit-circuitpython-dht \
-                  adafruit-circuitpython-hdc302x mpu6050-raspberrypi numpy
+The license covers the source code only. The DeepGadget and gadgetini names and logos, including
+the logo files in this repository, are trademarks of MANYCORESOFT Co., Ltd. and are not licensed
+under the LGPL.
 
-# Clone
-git clone https://github.com/<owner>/gadgetini.git /home/gadgetini/gadgetini
-cd /home/gadgetini/gadgetini
-
-# Web UI build
-cd src/gui/gadgetini-web && npm install && npm run build && cd -
-
-# systemd units
-sudo cp src/configure/daemons/gadgetini/*.service /etc/systemd/system/
-sudo systemctl daemon-reload
-
-# USB gadget network (for host integration)
-sudo bash src/configure/usb-gadget-gadgetini.sh
-# On the host:
-sudo bash src/configure/usb-gadget-host.sh
-```
-
-Enable and verify:
-
-```bash
-sudo systemctl enable --now redis data_crawler sensor_exporter \
-                            gadgetini_ui display_pannel display_logo usb-gadget-up
-
-systemctl status data_crawler sensor_exporter
-curl -s http://localhost:9003/metrics | grep dlc_system_sensor | head
-redis-cli mget coolant_temp_inlet1 coolant_leak comm_status
-```
-
-## Configuration
-
-- [src/exporter/pcb_config.yaml](src/exporter/pcb_config.yaml) — Modbus port/baud, slave id, initial PWM duty, fan curve, wiring map (PCB hw)
-- [src/exporter/machine_config.py](src/exporter/machine_config.py) — machine type + coolant channel maps (legacy ADS1256 and PCB)
-- [src/display/config.ini](src/display/config.ini) — TFT layout, product name/counts
-- [CLAUDE.md](CLAUDE.md) — high-level architecture, dev commands
-
-## License (TBD)
-
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
-[![GPLv3 License](https://img.shields.io/badge/License-GPL%20v3-yellow.svg)](https://opensource.org/licenses/)
-[![AGPL License](https://img.shields.io/badge/license-AGPL-blue.svg)](http://www.gnu.org/licenses/agpl-3.0)
+Third-party components and their licenses are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

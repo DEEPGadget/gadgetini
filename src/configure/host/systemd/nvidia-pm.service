@@ -1,0 +1,11 @@
+[Unit]
+Description=NVIDIA persistence mode (installed by gadgetini only when nvidia-smi exists)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nvidia-smi -pm 1
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

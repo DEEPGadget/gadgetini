@@ -321,7 +321,7 @@
               "model": {
                 "conditions": [
                   {
-                    "evaluator": { "params": [80], "type": "gt" },
+                    "evaluator": { "params": [10, 80], "type": "outside_range" },
                     "operator": { "type": "or" },
                     "query": { "params": ["A"] },
                     "reducer": { "params": [], "type": "last" },
