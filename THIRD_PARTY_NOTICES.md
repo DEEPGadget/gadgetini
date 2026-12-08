@@ -11,7 +11,6 @@ copied here. The exception is the fonts, which are stored in this repository.
 
 | Component | Location | License |
 |---|---|---|
-| Adafruit example code (display setup) | `src/display/display_plot.py`, `src/display/splash_logo.py` | MIT ([LICENSES/MIT.txt](LICENSES/MIT.txt)) |
 | JetBrains Mono 2.304 | `src/display/fonts/JetBrainsMono-*.ttf` | OFL-1.1 ([OFL.txt](src/display/fonts/OFL.txt)) |
 | JetBrains Mono Nerd Font (Nerd Fonts 3.4.0) | `src/display/fonts/JetBrainsMonoNerdFont-*.ttf` | OFL-1.1 ([OFL.txt](src/display/fonts/OFL.txt)) |
 
@@ -27,11 +26,8 @@ copied here. The exception is the fonts, which are stored in this repository.
 | jsons, typish | MIT |
 | rich | MIT |
 | numpy | BSD-3-Clause |
-| psutil | BSD-3-Clause |
-| requests | Apache-2.0 |
 | Pillow | HPND |
 | opencv-python | Apache-2.0 |
-| matplotlib | PSF-based (matplotlib license) |
 | Adafruit-Blinka, adafruit-circuitpython-* (rgb-display, st7789, dht, hdc302x, ahtx0) | MIT |
 | RPi.GPIO | MIT |
 | lgpio | Unlicense |
