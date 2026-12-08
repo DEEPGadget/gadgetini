@@ -71,7 +71,13 @@ read them. Each box with a `.service` badge is a systemd unit.
 
 ## Getting started
 
-TBD
+Open these addresses in a web browser on the management network, with `<gadgetini-ip>` replaced
+by the IP address of gadgetini:
+
+| Page | Address |
+|---|---|
+| Settings (Web UI) | `http://<gadgetini-ip>/` |
+| Dashboard (Grafana) | `http://<gadgetini-ip>/dashboard` |
 
 ## Repository layout
 
