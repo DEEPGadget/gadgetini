@@ -67,9 +67,43 @@ next to it:
 | Grafana | AGPL-3.0 |
 | nginx | BSD-2-Clause |
 | Node.js | MIT |
+| HTML graphics panel for Grafana (`gapit-htmlgraphics-panel`) | MIT |
 
-> **Grafana note.** `src/gui/grafana/common/grafana-config.sh` changes an installed Grafana
-> in place: it replaces the title strings in the frontend bundle and swaps the logo files.
-> Under AGPL-3.0 §13, if users reach that modified Grafana over a network, they must be
-> offered its corresponding source. Also follow Grafana Labs' trademark guidelines for the
-> Grafana name and logo.
+## Grafana
+
+Grafana 11.2.2 is used under AGPL-3.0. `src/gui/grafana/common/grafana-config.sh` changes the
+installed copy in place: it replaces the product name in the frontend bundle, swaps the logo
+files and sets the light theme. Nothing else in Grafana is changed.
+
+Because users reach this modified Grafana over the network, AGPL-3.0 §13 requires that its
+source is offered to them. Each dashboard links to this section (**Source code** at the top
+right). The corresponding source is:
+
+- Grafana 11.2.2: <https://github.com/grafana/grafana/tree/v11.2.2>
+- the changes: [`src/gui/grafana/common/grafana-config.sh`](src/gui/grafana/common/grafana-config.sh)
+  and the logo files next to it, in this repository
+
+The Grafana name and logo are trademarks of Grafana Labs.
+
+## Web UI build
+
+The Web UI build includes the Geist and Geist Mono fonts, which `next/font` downloads at build
+time. They are licensed under OFL-1.1 (<https://github.com/vercel/geist-font>).
+
+## Software preinstalled on gadgetini units
+
+gadgetini units ship with a Debian 12 (bookworm)-based operating system and the programs above
+already installed. The operating system includes software under the GPL, LGPL and other
+licenses, among them the Linux kernel (GPL-2.0).
+
+- The license of each installed package is in `/usr/share/doc/<package>/copyright` on the unit.
+- Debian package sources are available from <https://sources.debian.org/> and with
+  `apt-get source <package>`.
+- The kernel source matches the installed `linux-image-*` package and comes from the board
+  vendor's package archive.
+
+**Written offer.** For at least three years after the last shipment of a gadgetini unit,
+MANYCORESOFT Co., Ltd. will give anyone who asks a complete machine-readable copy of the
+corresponding source code of the GPL, LGPL and AGPL software on the unit, for no more than the
+cost of providing it. To ask for it, open an issue at
+<https://github.com/DEEPGadget/gadgetini/issues>.
