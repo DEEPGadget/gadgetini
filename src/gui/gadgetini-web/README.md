@@ -22,13 +22,12 @@ English and Korean (`app/i18n.js`).
 | `/api/server-select` | GET, POST | `src/display/config.ini` `name=` | Server model (dg5W / dg5R) |
 | `/api/grafana/smtp` | GET, PUT, DELETE | `/etc/grafana/grafana.ini` `[smtp]` | Email alert server. Restarts `grafana-server`; the password is never sent back |
 | `/api/ip/self` | GET, POST | `nmcli` | Show or change the IPv4 address of `eth0` (DHCP or static) |
-| `/api/system/reboot` | POST | `systemctl reboot` | Reboot gadgetini |
 
 Redis is reached through `lib/redis.js` (`REDIS_HOST`, `REDIS_PORT`, default `127.0.0.1:6379`).
 The meaning of every key is in [src/exporter](../../exporter/README.md#redis-keys).
 
-`gadgetini_ui.service` has no `User=` line, so the app runs as root. The reboot, Grafana restart,
-`grafana.ini` and `nmcli` calls depend on that.
+`gadgetini_ui.service` has no `User=` line, so the app runs as root. The Grafana restart, `grafana.ini`
+and `nmcli` calls depend on that.
 
 ## Build and run
 
@@ -46,7 +45,7 @@ the fake scenarios in [`src/exporter/test/`](../../exporter/README.md#testing-wi
 
 | Path | Contents |
 |---|---|
-| `app/page.js`, `app/layout.js` | Page shell, header, reboot button |
+| `app/page.js`, `app/layout.js` | Page shell, header, language switch |
 | `app/components/settings.js` | All settings sections |
 | `app/components/EmailAlertCard.js` | Email alert (SMTP) card |
 | `app/api/` | API routes (table above) |

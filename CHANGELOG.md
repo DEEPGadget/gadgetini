@@ -29,7 +29,7 @@ First stable release.
 - **TFT display**: per-model JSON profiles, rotating viewers, 24 h history graphs,
   full-screen leak warning, terminal configuration tool (`gadgetini_manager.py`).
 - **Web settings UI** (Next.js, `:3001`): fan curve, control mode, manual PWM, display
-  screens, Grafana email-alert (SMTP) settings, reboot. English and Korean.
+  screens, Grafana email-alert (SMTP) settings, IP address. English and Korean.
 - **Monitoring**: Prometheus exporter (`:9003`), Grafana dashboards and alert rules
   for dg5W and dg5R, and nginx routes `/` → UI and `/dashboard` → Grafana.
 
@@ -56,6 +56,7 @@ First stable release.
   because the UART carries the RS485 link.
   `config.txt` is now extended instead of overwritten, and the Prometheus scrape job is added
   automatically.
+- Web UI: removed the reboot button and its `/api/system/reboot` route.
 - systemd units: consistent descriptions, `After=redis-server.service`, `multi-user.target`.
   `nvidia-pm.service` is installed only where `nvidia-smi` exists, and
   `mlnx_interface_mgr@.service` only where a Mellanox NIC is present. Removed the duplicate

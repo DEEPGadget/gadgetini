@@ -6,8 +6,8 @@ After=network.target redis-server.service data_crawler.service
 
 [Service]
 Type=simple
-# Runs as root: the UI reboots the board, restarts Grafana, edits grafana.ini and
-# changes the IP address with nmcli.
+# Runs as root: the UI restarts Grafana, edits grafana.ini and changes the IP address
+# with nmcli.
 WorkingDirectory=/home/gadgetini/gadgetini/src/gui/gadgetini-web
 ExecStart=/usr/bin/npm start -- --port 3001
 Restart=always

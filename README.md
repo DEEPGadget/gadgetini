@@ -62,7 +62,7 @@ read them. Each box with a `.service` badge is a systemd unit.
 
 - Settings page at `http://<gadgetini-ip>/` (Next.js behind nginx), in English and Korean.
 - Control mode and manual PWM, fan curve, display screens, server model, email alert server,
-  IP address and reboot.
+  IP address.
 
 ### Installation and services · [src/configure](src/configure/README.md)
 
@@ -76,7 +76,7 @@ by the IP address of gadgetini:
 
 | Page | Address | What it is for |
 |---|---|---|
-| Settings | `http://<gadgetini-ip>/` | Set the cooling control (fan curve, manual PWM), the display screens, the server model, the email server for alerts and the IP address, and reboot gadgetini |
+| Settings | `http://<gadgetini-ip>/` | Set the cooling control (fan curve, manual PWM), the display screens, the server model, the email server for alerts and the IP address |
 | Dashboard | `http://<gadgetini-ip>/dashboard` | Watch the coolant, chassis and host values live and over time, and see which alerts are firing |
 
 ## Repository layout
