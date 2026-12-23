@@ -12,6 +12,8 @@
 //
 // PUT /api/control/pwm
 // Sets manual PWM target values: { pump: [ch1, ch2, ch3, ch4], fan: [ch5~ch12] }
+// or { channels: {"1".."12": duty} }. Duties are integer percent 0-100 (response: one-decimal %);
+// Redis keeps internal 0.1% units (0-1000).
 // Stores in Redis manual_pwm_target_* keys (applied by data_crawler._apply_manual_pwm).
 import { NextResponse } from "next/server";
 import { promises as fs } from "node:fs";
@@ -19,6 +21,7 @@ import path from "node:path";
 import yaml from "js-yaml";
 import { getRedis } from "../../../../lib/redis";
 import { buildPwmTargets, parseDuty } from "../../../utils/control/controlInput.mjs";
+import { pwmBodyToRaw, rawToPct } from "../../../utils/control/dutyUnits.mjs";
 
 const CONFIG_PATH =
   process.env.CONTROL_BOARD_CONFIG ||
@@ -128,13 +131,13 @@ export async function GET() {
     const curveSourcesToReturn = curveSources.map((s, i) => ({
       key: s.key,
       label: s.label,
-      duty: curveSourceDuties[i],
+      duty: rawToPct(curveSourceDuties[i]),
       current_temp: s.redis_key ? curveTempValuesPresent[tempIdx++] : null,
     }));
 
     return NextResponse.json({
-      pump,
-      fan,
+      pump: pump.map(rawToPct),
+      fan: fan.map(rawToPct),
       fanRpm,
       coolantFlowLpm,
       pumpChannels: PUMP_CHANNELS,
@@ -178,7 +181,12 @@ export async function PUT(request) {
     const cur = names.map((_, i) => parseDuty(vals[i]) ?? parseDuty(vals[i + 12]));
     const current = { pump: cur.slice(0, 4), fan: cur.slice(4, 12) };
 
-    const result = buildPwmTargets(body, current);
+    // Request duties are percent; convert to internal 0.1% units first.
+    const conv = pwmBodyToRaw(body);
+    if (conv.error) {
+      return NextResponse.json({ error: conv.error }, { status: 400 });
+    }
+    const result = buildPwmTargets(conv.body, current);
     if (result.error) {
       return NextResponse.json(
         { error: result.error },
@@ -202,8 +210,8 @@ export async function PUT(request) {
 
     return NextResponse.json({
       success: true,
-      pump: pumpPwm,
-      fan: fanPwm,
+      pump: pumpPwm.map(rawToPct),
+      fan: fanPwm.map(rawToPct),
       mode: currentMode,
       applied: currentMode === "manual",
     });
