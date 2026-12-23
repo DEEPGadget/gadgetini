@@ -132,3 +132,27 @@ test("replaceCurveSources errors", () => {
   assert.ok(replaceCurveSources(curves(), [inc("nope")]).error);
   assert.ok(replaceCurveSources(curves(), [null]).error);
 });
+
+const cur2 = () => [
+  { key: "coolant", label: "C", redis_key: "r1", min_temp: 27, max_temp: 65, min_duty: 80, max_duty: 1000 },
+  { key: "chassis", label: "H", redis_key: "r2", min_temp: 25, max_temp: 50, min_duty: 85, max_duty: 1000 },
+];
+
+test("mergeCurveSources per-field update keeps other fields and sources", () => {
+  const r = mergeCurveSources(cur2(), [{ key: "coolant", max_temp: 60 }]);
+  assert.deepEqual(r.sources[0], { ...cur2()[0], max_temp: 60 });
+  assert.deepEqual(r.sources[1], cur2()[1]);
+});
+
+test("mergeCurveSources rejects merged min>=max", () => {
+  assert.ok(mergeCurveSources(cur2(), [{ key: "coolant", max_temp: 20 }]).error);
+  assert.ok(mergeCurveSources(cur2(), [{ key: "coolant", max_temp: 27 }]).error);
+  assert.ok(mergeCurveSources(cur2(), [{ key: "coolant", min_duty: 1000 }]).error);
+  assert.ok(mergeCurveSources(cur2(), [{ key: "coolant", max_duty: 80 }]).error);
+});
+
+test("mergeCurveSources does not rewrite stored 85 when touching others", () => {
+  const r = mergeCurveSources(cur2(), [{ key: "coolant", max_temp: 60 }, { key: "chassis", max_temp: 55 }]);
+  assert.equal(r.sources[1].min_duty, 85);
+  assert.ok(!r.error);
+});

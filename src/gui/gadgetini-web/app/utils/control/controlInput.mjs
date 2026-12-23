@@ -68,7 +68,7 @@ export function buildPwmTargets(body, current) {
 }
 
 // Merges incoming curve sources into `current`, keyed by `key`. Only the four
-// tunables are taken for existing sources; order follows `current`. A key not in
+// tunables that are present on the incoming item are taken (per-field update) for existing sources; order follows `current`. A key not in
 // `current` is added only with allowNew and a string redis_key (Reset path).
 export function mergeCurveSources(current, incoming, { allowNew = false } = {}) {
   if (!Array.isArray(incoming)) return { error: "sources must be an array" };
@@ -87,9 +87,16 @@ export function mergeCurveSources(current, incoming, { allowNew = false } = {}) 
     const inc = byKey.get(cur.key);
     if (!inc) return cur;
     const merged = { ...cur };
-    for (const k of TUNABLES) merged[k] = inc[k];
+    for (const k of TUNABLES) if (inc[k] !== undefined) merged[k] = inc[k];
     return merged;
   });
+
+  // Only touched sources are checked; stored values elsewhere are trusted.
+  for (const s of sources) {
+    if (!byKey.has(s.key) || !curKeys.has(s.key)) continue;
+    if (!(s.min_temp < s.max_temp)) return { error: `${s.key}: min_temp must be < max_temp` };
+    if (!(s.min_duty < s.max_duty)) return { error: `${s.key}: min_duty must be < max_duty` };
+  }
 
   for (const inc of incoming) {
     if (curKeys.has(inc.key)) continue;

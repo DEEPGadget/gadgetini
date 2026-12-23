@@ -57,3 +57,42 @@ export function pwmBodyToRaw(body) {
   }
   return { body: out };
 }
+
+// Curve source (internal units) -> API shape: min_duty/max_duty in percent.
+export function curveSourceToApi(src) {
+  return { ...src, min_duty: rawToPct(src.min_duty), max_duty: rawToPct(src.max_duty) };
+}
+
+// Fan-curve PUT sources (percent) -> internal raw. Each item needs a string key and
+// at least one of the four fields; only sent fields are returned. JSON numbers only.
+export function curveInputToRaw(sources) {
+  if (!Array.isArray(sources) || sources.length === 0) {
+    return { error: "sources must be a non-empty array" };
+  }
+  const out = [];
+  for (const s of sources) {
+    if (!isPlainObject(s) || typeof s.key !== "string") {
+      return { error: "each source must be an object with a string key" };
+    }
+    const item = { key: s.key };
+    let count = 0;
+    for (const k of ["min_temp", "max_temp"]) {
+      if (s[k] === undefined) continue;
+      if (typeof s[k] !== "number" || !Number.isInteger(s[k]) || s[k] < 0 || s[k] > 100) {
+        return { error: `${s.key}.${k} must be an integer 0-100` };
+      }
+      item[k] = s[k];
+      count++;
+    }
+    for (const k of ["min_duty", "max_duty"]) {
+      if (s[k] === undefined) continue;
+      const raw = parsePctInput(s[k]);
+      if (raw === null) return { error: `${s.key}.${k} must be an integer 0-100 (%)` };
+      item[k] = raw;
+      count++;
+    }
+    if (count === 0) return { error: `${s.key}: at least one of min_temp, max_temp, min_duty, max_duty is required` };
+    out.push(item);
+  }
+  return { sources: out };
+}
