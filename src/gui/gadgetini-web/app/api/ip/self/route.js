@@ -39,8 +39,8 @@ async function getActiveConnectionName() {
     const { stdout } = await execFile("nmcli", [
       "-t", "-f", "NAME,DEVICE,STATE", "connection", "show", "--active",
     ]);
-    for (const line of stdout.split("
-")) {
+    for (const line of stdout.split(/?
+/)) {
       if (!line) continue;
       const [name, device, state] = splitNmcliLine(line);
       if (device?.startsWith("eth") && state === "activated") return name;
