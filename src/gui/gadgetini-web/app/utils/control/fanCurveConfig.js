@@ -2,8 +2,9 @@
 // Used by PUT /api/control/fan-curve (operator edits) and by
 // POST /api/control/fan-curve/defaults (restore standard settings).
 import { promises as fs } from "node:fs";
-import path from "node:path";
 import yaml from "js-yaml";
+import { mergeCurveSources, replaceCurveSources } from "./controlInput.mjs";
+import { withYamlLock, writeFileAtomic } from "../config/iniFile.mjs";
 
 export const CONFIG_PATH =
   process.env.CONTROL_BOARD_CONFIG ||
@@ -41,44 +42,38 @@ export function validateSources(sources) {
 
 // Merges the four tunable fields of each incoming source into the config's
 // existing sources (key/label/redis_key stay config-owned) and writes the file.
-// Returns the sources as they were written.
-export async function applyCurveSources(incoming) {
-  const doc = await loadConfig();
-  const currentSources = (doc.fan_curve?.sources || []).reduce((m, s) => {
-    m[s.key] = s;
-    return m;
-  }, {});
+// mode "merge" (operator PUT, default): sources not mentioned in `incoming` are
+// kept; unknown keys are rejected unless allowNew with a full definition.
+// mode "replace" (Reset to defaults): the result is exactly `incoming` in its
+// order (config-owned fields kept for keys already present; extras dropped).
+// Invalid input throws an Error with status 400. Returns the sources as written.
+export function applyCurveSources(incoming, opts = {}) {
+  // Serialize the whole read-modify-write so concurrent calls cannot lose updates.
+  return withYamlLock(() => applyCurveSourcesUnlocked(incoming, opts));
+}
 
-  const updatedSources = incoming.map((src) => {
-    // A full definition (with redis_key) is accepted for a key the config lacks:
-    // that is the Reset path, adding a standard source (e.g. pcie_switch) to an older
-    // pcb_config.yaml. Operator edits send only the four tunables, so they still
-    // cannot invent sources.
-    const existing = currentSources[src.key] || (typeof src.redis_key === "string" ? src : null);
-    if (!existing) {
-      throw new Error(`unknown source key: ${src.key}`);
-    }
-    return {
-      ...existing,
-      min_temp: src.min_temp,
-      max_temp: src.max_temp,
-      min_duty: src.min_duty,
-      max_duty: src.max_duty,
-    };
-  });
+async function applyCurveSourcesUnlocked(incoming, { allowNew = false, mode = "merge" } = {}) {
+  const doc = await loadConfig();
+  const current = Array.isArray(doc.fan_curve?.sources) ? doc.fan_curve.sources : [];
+  const merged =
+    mode === "replace"
+      ? replaceCurveSources(current, incoming)
+      : mergeCurveSources(current, incoming, { allowNew });
+  if (merged.error) {
+    const e = new Error(merged.error);
+    e.status = 400;
+    throw e;
+  }
 
   if (!doc.fan_curve) {
     doc.fan_curve = {};
   }
-  doc.fan_curve.sources = updatedSources;
+  doc.fan_curve.sources = merged.sources;
 
   const out = yaml.dump(doc, { lineWidth: 120, noRefs: true });
-  // Atomic write: tmp file in same dir, then rename — partial reads from
-  // control_board mtime watcher are avoided.
-  const dir = path.dirname(CONFIG_PATH);
-  const tmp = path.join(dir, `.config.yaml.${process.pid}.tmp`);
-  await fs.writeFile(tmp, out, "utf8");
-  await fs.rename(tmp, CONFIG_PATH);
+  // Atomic write (tmp file + rename, owner/mode preserved): partial reads from
+  // the control_board mtime watcher are avoided.
+  await writeFileAtomic(CONFIG_PATH, out);
 
-  return updatedSources;
+  return merged.sources;
 }

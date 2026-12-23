@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   ArrowUpIcon,
   ArrowRightIcon,
@@ -67,28 +67,119 @@ function GridCard({ label, stateKey, displayMode, setDisplayMode, activeClass })
 // "03". This keeps the raw text while the field is being edited, pushes only
 // parseable values upstream, and re-syncs from the committed value on blur — so
 // clearing the box and typing a fresh number just works.
-function useNumericDraft(value, commit) {
+//
+// With `integer`, only whole numbers (digits only) inside min..max are committed:
+// ".", ",", "e", "+", "-" are blocked at the keyboard, non-digit pastes are refused.
+// Anything else the box ends up holding (out of range, empty, or text the browser
+// cannot parse, e.g. "4." from a mobile IME) is an invalid entry: it is not committed,
+// it keeps a red outline, it stays in the box on blur (never replaced by another
+// number), and it is reported through onInvalidChange(fieldId, true) so the matching
+// Save can refuse. Note that typing "150" commits "1" and "15" on the way, so the
+// committed value is only meaningful while no field is reported invalid.
+// The committed value is shown as is (an API value like 8.5 is not rewritten).
+// With `allowEmpty`, an empty box is valid and commits "" (the caller treats it as
+// "no value").
+const DIGITS_RE = /^\d+$/;
+const NON_INTEGER_KEYS = new Set([".", ",", "e", "E", "+", "-"]);
+
+function useNumericDraft(value, commit, { integer, min, max, allowEmpty }) {
+  // draft: { raw, bad } while the box differs from the committed value; bad is the
+  // browser's validity.badInput (unparsable text, which a number input reports as "").
   const [draft, setDraft] = useState(null);
+  const inRange = (n) =>
+    (min === undefined || n >= Number(min)) && (max === undefined || n <= Number(max));
+  const acceptable = (raw) => DIGITS_RE.test(raw) && inRange(Number(raw));
+  const isInvalid = (d) =>
+    Boolean(integer) && d !== null && (d.bad || (d.raw === "" ? !allowEmpty : !acceptable(d.raw)));
+  const invalid = isInvalid(draft);
+  const handleInput = (e) => {
+    const raw = e.target.value;
+    const bad = Boolean(e.target.validity?.badInput);
+    setDraft({ raw, bad });
+    if (integer) {
+      if (bad) return;
+      if (raw === "") {
+        if (allowEmpty) commit("");
+        return;
+      }
+      if (acceptable(raw)) commit(Number(raw));
+      return;
+    }
+    // Empty box, or a partial entry like "-" / "1e": nothing to commit yet.
+    if (raw === "") return;
+    const n = Number(raw);
+    if (Number.isFinite(n)) commit(n);
+  };
   return {
-    value: draft ?? (value ?? "").toString(),
-    onChange: (e) => {
-      const raw = e.target.value;
-      setDraft(raw);
-      // Empty box, or a partial entry like "-" / "1e": nothing to commit yet.
-      if (raw === "") return;
-      const n = Number(raw);
-      if (Number.isFinite(n)) commit(n);
+    invalid,
+    props: {
+      value: draft?.raw ?? (value ?? "").toString(),
+      onChange: handleInput,
+      // onChange is skipped when the reported value does not change (e.g. "4." -> ""
+      // from a mobile IME both read as ""), so onInput re-checks badInput too.
+      onInput: handleInput,
+      // Focusing an integer field selects its text, so typing replaces a value like
+      // 8.5 instead of leaving "8." behind.
+      onFocus: integer ? (e) => e.target.select() : undefined,
+      // A valid draft was already committed, so it can re-sync from the committed
+      // value. An invalid one stays visible (red) until the user fixes it.
+      onBlur: () => setDraft((d) => (isInvalid(d) ? d : null)),
     },
-    onBlur: () => setDraft(null),
   };
 }
 
-function NumberInput({ value, onValueChange, ...rest }) {
-  const draftProps = useNumericDraft(value, onValueChange);
-  return <input type="number" {...rest} {...draftProps} />;
+function NumberInput({
+  value,
+  onValueChange,
+  integer,
+  allowEmpty,
+  min,
+  max,
+  style,
+  fieldId,
+  onInvalidChange,
+  ...rest
+}) {
+  const { invalid, props: draftProps } = useNumericDraft(value, onValueChange, {
+    integer,
+    min,
+    max,
+    allowEmpty,
+  });
+  useEffect(() => {
+    if (!fieldId || !onInvalidChange) return undefined;
+    onInvalidChange(fieldId, invalid);
+    // Unmounting (mode switch, form reset) clears the report.
+    return () => onInvalidChange(fieldId, false);
+  }, [fieldId, onInvalidChange, invalid]);
+  const integerProps = integer
+    ? {
+        step: 1,
+        inputMode: "numeric",
+        onKeyDown: (e) => {
+          if (NON_INTEGER_KEYS.has(e.key)) e.preventDefault();
+        },
+        onPaste: (e) => {
+          const text = e.clipboardData?.getData("text") ?? "";
+          if (!DIGITS_RE.test(text)) e.preventDefault();
+        },
+      }
+    : {};
+  return (
+    <input
+      type="number"
+      min={min}
+      max={max}
+      {...rest}
+      {...integerProps}
+      {...draftProps}
+      aria-invalid={invalid || undefined}
+      style={invalid ? { ...style, boxShadow: "0 0 0 2px #ef4444" } : style}
+    />
+  );
 }
 
-function MiniField({ label, value, onChange, disabled, dotClass }) {
+function MiniField({ label, value, onChange, disabled, dotClass, fieldId, onInvalidChange }) {
   return (
     <label className="flex flex-col gap-0.5">
       <span className="flex items-center gap-1 text-xs text-gray-700 font-bold uppercase tracking-wider">
@@ -96,12 +187,14 @@ function MiniField({ label, value, onChange, disabled, dotClass }) {
         {label}
       </span>
       <NumberInput
-        step="1"
+        integer
         min={0}
         max={100}
         disabled={disabled}
         value={value}
         onValueChange={onChange}
+        fieldId={fieldId}
+        onInvalidChange={onInvalidChange}
         className="w-full border border-gray-200 rounded-md px-2 py-1 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:bg-gray-50 disabled:text-gray-700"
       />
     </label>
@@ -186,28 +279,35 @@ export default function Settings() {
   const [fanCurve, setFanCurve] = useState({
     sources: [],
   });
+  // Last fan curve values read from (or accepted by) the API: Save sends only the
+  // fields that differ from these.
+  const [fanCurveBaseline, setFanCurveBaseline] = useState({ sources: [] });
   const [fanCurveLoading, setFanCurveLoading] = useState(true);
   const [fanCurveSaving, setFanCurveSaving] = useState(false);
   const [fanCurveResetting, setFanCurveResetting] = useState(false);
   const [manualPwmSaving, setManualPwmSaving] = useState(false);
   const [selectedChannels, setSelectedChannels] = useState(new Set());
   const [inputValue, setInputValue] = useState("");
+  // Integer inputs currently holding an invalid entry, by field id. Ids are
+  // prefixed by the Save they belong to: "display:", "curve:", "pwm:".
+  const [invalidFields, setInvalidFields] = useState(() => new Set());
+  const reportInvalid = useCallback((fieldId, isInvalid) => {
+    setInvalidFields((prev) => {
+      if (prev.has(fieldId) === isInvalid) return prev;
+      const next = new Set(prev);
+      if (isInvalid) next.add(fieldId);
+      else next.delete(fieldId);
+      return next;
+    });
+  }, []);
+  const hasInvalid = (prefix) => [...invalidFields].some((id) => id.startsWith(prefix));
+  const pwmInputInvalid = invalidFields.has("pwm:input");
+  // Bumped by Reset so the curve inputs remount and drop any invalid draft.
+  const [fanCurveFormKey, setFanCurveFormKey] = useState(0);
+  const [pwmInputKey, setPwmInputKey] = useState(0);
 
   useEffect(() => {
     getDisplayConfig().then(setDisplayMode);
-
-    fetch("/api/hardware-count")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!d) return;
-        setDisplayMode((p) => ({
-          ...p,
-          ...(d.gpuCount > 0 ? { gpuCount: d.gpuCount } : {}),
-          ...(d.cpuCount > 0 ? { cpuCount: d.cpuCount } : {}),
-          ...(d.nvmeCount >= 0 ? { nvmeCount: d.nvmeCount } : {}),
-        }));
-      })
-      .catch(() => {});
 
     fetch("/api/ip/self")
       .then((r) => r.json())
@@ -265,6 +365,10 @@ export default function Settings() {
   };
 
   const handleDisplayMode = async () => {
+    if (hasInvalid("display:")) {
+      alert(t("invalid_input_refused"));
+      return;
+    }
     setLoadingState({ ...loadingState, applyDisplayConfig: true });
     try {
       const response = await fetch("/api/display-config", {
@@ -341,6 +445,7 @@ export default function Settings() {
       .then((d) => {
         if (d && Array.isArray(d.sources) && d.sources.length > 0) {
           setFanCurve(d);
+          setFanCurveBaseline(d);
         }
       })
       .catch(() => {})
@@ -356,22 +461,32 @@ export default function Settings() {
     }));
   };
 
-  const clampDuty = (value) => {
-    return Math.max(0, Math.min(1000, Number(value) * 10));
-  };
+  const CURVE_FIELDS = ["min_temp", "max_temp", "min_duty", "max_duty"];
 
   const handleFanCurveSave = async () => {
+    if (hasInvalid("curve:")) {
+      alert(t("invalid_input_refused"));
+      return;
+    }
+    // Send only the sources and fields the user changed since the last load/save,
+    // so values the user did not touch (e.g. a stored 8.5%) are never re-sent.
+    const changed = [];
+    for (const src of fanCurve.sources) {
+      const base = fanCurveBaseline.sources.find((b) => b.key === src.key);
+      const entry = { key: src.key };
+      for (const f of CURVE_FIELDS) {
+        if (!base || src[f] !== base[f]) entry[f] = Number(src[f]);
+      }
+      if (Object.keys(entry).length > 1) changed.push(entry);
+    }
+    if (changed.length === 0) {
+      alert(t("no_changes"));
+      return;
+    }
+
     setFanCurveSaving(true);
     try {
-      const payload = {
-        sources: fanCurve.sources.map(src => ({
-          key: src.key,
-          min_temp: src.min_temp,
-          max_temp: src.max_temp,
-          min_duty: src.min_duty,
-          max_duty: src.max_duty,
-        })),
-      };
+      const payload = { sources: changed };
       const r = await fetch("/api/control/fan-curve", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -380,6 +495,9 @@ export default function Settings() {
       if (!r.ok) {
         const e = await r.json().catch(() => ({}));
         alert(`${t("save_failed")}: ${e.error || r.status}`);
+      } else {
+        // Accepted: the saved form becomes the new comparison point.
+        setFanCurveBaseline(fanCurve);
       }
     } catch (err) {
       alert(`${t("save_failed")}: ${err?.message || err}`);
@@ -404,6 +522,8 @@ export default function Settings() {
       }
       if (Array.isArray(d.sources) && d.sources.length > 0) {
         setFanCurve({ sources: d.sources });
+        setFanCurveBaseline({ sources: d.sources });
+        setFanCurveFormKey((k) => k + 1);
       }
     } catch (err) {
       alert(`${t("reset_defaults_failed")}: ${err?.message || err}`);
@@ -443,6 +563,10 @@ export default function Settings() {
   };
 
   const handleManualPwmSave = async () => {
+    if (hasInvalid("pwm:")) {
+      alert(t("invalid_input_refused"));
+      return;
+    }
     if (selectedChannels.size === 0) {
       alert("Please select at least one channel");
       return;
@@ -455,27 +579,20 @@ export default function Settings() {
 
     setManualPwmSaving(true);
     try {
-      // Copy current PWM values (from Redis readback), update selected channels with input
-      const pumpPayload = cbPwm.pump.map(v => v !== null ? v : 500);
-      const fanPayload = cbPwm.fan.map(v => v !== null ? v : 80);
-      const inputDuty = Math.min(1000, Math.max(0, (parseInt(inputValue, 10) || 0) * 10));
-
-      // Apply input value to selected channels
+      // Send only the selected channels, in percent: pump-i -> channel i+1,
+      // fan-i -> channel i+5. Unselected channels keep their current target.
+      const inputDuty = Number(inputValue);
+      const channels = {};
       selectedChannels.forEach((chId) => {
-        if (chId.startsWith("pump-")) {
-          const idx = parseInt(chId.split("-")[1], 10);
-          if (idx >= 0 && idx < 4) {
-            pumpPayload[idx] = inputDuty;
-          }
-        } else if (chId.startsWith("fan-")) {
-          const idx = parseInt(chId.split("-")[1], 10);
-          if (idx >= 0 && idx < 8) {
-            fanPayload[idx] = inputDuty;
-          }
+        const idx = parseInt(chId.split("-")[1], 10);
+        if (chId.startsWith("pump-") && idx >= 0 && idx < 4) {
+          channels[String(idx + 1)] = inputDuty;
+        } else if (chId.startsWith("fan-") && idx >= 0 && idx < 8) {
+          channels[String(idx + 5)] = inputDuty;
         }
       });
 
-      const payload = { pump: pumpPayload, fan: fanPayload };
+      const payload = { channels };
       const r = await fetch("/api/control/pwm", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -512,14 +629,14 @@ export default function Settings() {
           if (chId.startsWith("pump-")) {
             const idx = parseInt(chId.split("-")[1], 10);
             const actual = status.pump?.[idx];
-            // Pump may be clamped to [500, 1000], so accept if in range or actual >= target
-            if (actual !== pumpPayload[idx] && actual < pumpPayload[idx]) {
+            // Pump may be clamped to [50, 100]%, so accept if equal or actual >= target
+            if (!(typeof actual === "number" && actual >= inputDuty)) {
               allMatched = false;
             }
           } else if (chId.startsWith("fan-")) {
             const idx = parseInt(chId.split("-")[1], 10);
             const actual = status.fan?.[idx];
-            if (actual !== fanPayload[idx]) {
+            if (actual !== inputDuty) {
               allMatched = false;
             }
           }
@@ -731,14 +848,14 @@ export default function Settings() {
                 </div>
                 <div className="flex items-center gap-2 bg-white rounded-lg px-2 sm:px-3 py-1.5 shadow-sm border border-gray-100">
                   <NumberInput
+                    integer
                     min={1}
+                    max={300}
                     value={displayMode.rotationTime}
+                    fieldId="display:rotationTime"
+                    onInvalidChange={reportInvalid}
                     onValueChange={(v) => {
-                      const value = Math.floor(v);
-                      setDisplayMode((p) => ({
-                        ...p,
-                        rotationTime: value < 1 ? 1 : value,
-                      }));
+                      setDisplayMode((p) => ({ ...p, rotationTime: v }));
                     }}
                     className="w-12 sm:w-14 text-center text-base font-bold focus:outline-none bg-transparent text-gray-800"
                   />
@@ -753,9 +870,9 @@ export default function Settings() {
             <SectionHeader label={t("section_hardware_count")} colorClass="bg-gray-600" />
             <div className="bg-white p-2 sm:p-3 lg:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
               {[
-                { label: t("gpu_count"), key: "gpuCount", min: 0, max: 10 },
-                { label: t("npu_count"), key: "npuCount", min: 0, max: 10 },
-                { label: t("cpu_count"), key: "cpuCount", min: 1, max: 4 },
+                { label: t("gpu_count"), key: "gpuCount", min: 0, max: 32 },
+                { label: t("npu_count"), key: "npuCount", min: 0, max: 32 },
+                { label: t("cpu_count"), key: "cpuCount", min: 1, max: 32 },
               ].map(({ label, key, min, max }) => (
                 <div key={key} className="flex flex-col items-start gap-2 bg-gray-50 rounded-xl p-2 sm:p-3">
                   <div className="w-full">
@@ -766,15 +883,14 @@ export default function Settings() {
                   </div>
                   <div className="w-full flex items-center gap-2 bg-white rounded-lg px-2 sm:px-3 py-1 sm:py-1.5 shadow-sm border border-gray-100">
                     <NumberInput
+                      integer
                       min={min}
                       max={max}
                       value={displayMode[key]}
+                      fieldId={`display:${key}`}
+                      onInvalidChange={reportInvalid}
                       onValueChange={(v) => {
-                        const value = Math.floor(v);
-                        setDisplayMode((p) => ({
-                          ...p,
-                          [key]: Math.max(min, Math.min(max, value)),
-                        }));
+                        setDisplayMode((p) => ({ ...p, [key]: v }));
                       }}
                       className="w-14 sm:w-16 text-center text-sm font-bold focus:outline-none bg-transparent text-gray-800"
                     />
@@ -969,7 +1085,7 @@ export default function Settings() {
                     <div key={`pump-${i}`} className="flex items-center justify-between gap-2 text-xs sm:text-sm">
                       <span className="text-gray-700 font-mono font-bold flex-shrink-0">CH{i + 1}</span>
                       <span className="font-mono font-semibold text-gray-700 text-right flex-1">
-                        {duty === null ? <span className="text-gray-300">—</span> : `${(duty / 10).toFixed(1)}%`}
+                        {duty === null ? <span className="text-gray-300">—</span> : `${duty.toFixed(1)}%`}
                       </span>
                     </div>
                   ))}
@@ -1000,7 +1116,7 @@ export default function Settings() {
                     <div key={`fan-${i}`} className="flex items-center justify-between w-full gap-1 sm:gap-2 text-xs sm:text-sm">
                       <span className="text-gray-700 font-mono font-bold flex-shrink-0">CH{i + 5}</span>
                       <span className="font-mono font-semibold text-gray-700">
-                        {duty === null ? <span className="text-gray-300">—</span> : `${(duty / 10).toFixed(1)}%`}
+                        {duty === null ? <span className="text-gray-300">—</span> : `${duty.toFixed(1)}%`}
                       </span>
                       <span className="font-mono text-gray-600 font-semibold text-xs sm:text-sm">
                         {cbPwm.fanRpm[i] === null || cbPwm.fanRpm[i] === undefined ? (
@@ -1038,8 +1154,8 @@ export default function Settings() {
                       {cbPwm.pump.map((duty, i) => {
                         const chId = `pump-${i}`;
                         const isSelected = selectedChannels.has(chId);
-                        const dutyPct = duty !== null ? Math.round(duty / 10) : "—";
-                        const previewDuty = isSelected && inputValue !== "" ? parseInt(inputValue, 10) : null;
+                        const dutyPct = duty !== null ? duty : "—";
+                        const previewDuty = isSelected && inputValue !== "" && !pwmInputInvalid ? inputValue : null;
                         return (
                           <label key={chId} className={`flex items-center gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-lg cursor-pointer transition-colors text-xs ${
                             isSelected ? "bg-emerald-100 border border-emerald-300" : "hover:bg-gray-100"
@@ -1055,6 +1171,12 @@ export default function Settings() {
                                   newSelected.delete(chId);
                                 }
                                 setSelectedChannels(newSelected);
+                                // The box is disabled with no channel selected: clear it
+                                // (and any invalid entry) so it is never stuck red.
+                                if (newSelected.size === 0) {
+                                  setInputValue("");
+                                  setPwmInputKey((k) => k + 1);
+                                }
                               }}
                               disabled={!cbStatus.pcb_connected}
                               className="w-3.5 h-3.5"
@@ -1087,8 +1209,8 @@ export default function Settings() {
                       {cbPwm.fan.map((duty, i) => {
                         const chId = `fan-${i}`;
                         const isSelected = selectedChannels.has(chId);
-                        const dutyPct = duty !== null ? Math.round(duty / 10) : "—";
-                        const previewDuty = isSelected && inputValue !== "" ? parseInt(inputValue, 10) : null;
+                        const dutyPct = duty !== null ? duty : "—";
+                        const previewDuty = isSelected && inputValue !== "" && !pwmInputInvalid ? inputValue : null;
                         return (
                           <label key={chId} className={`flex items-center gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-lg cursor-pointer transition-colors text-xs ${
                             isSelected ? "bg-emerald-100 border border-emerald-300" : "hover:bg-gray-100"
@@ -1104,6 +1226,12 @@ export default function Settings() {
                                   newSelected.delete(chId);
                                 }
                                 setSelectedChannels(newSelected);
+                                // The box is disabled with no channel selected: clear it
+                                // (and any invalid entry) so it is never stuck red.
+                                if (newSelected.size === 0) {
+                                  setInputValue("");
+                                  setPwmInputKey((k) => k + 1);
+                                }
                               }}
                               disabled={!cbStatus.pcb_connected}
                               className="w-3.5 h-3.5"
@@ -1136,14 +1264,16 @@ export default function Settings() {
                     </span>
                   </p>
                   <div className="flex items-center gap-2 sm:gap-3">
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
+                    <NumberInput
+                      key={pwmInputKey}
+                      integer
+                      allowEmpty
+                      min={0}
+                      max={100}
                       value={inputValue}
-                      onChange={(e) => {
-                        setInputValue(e.target.value);
-                      }}
+                      onValueChange={setInputValue}
+                      fieldId="pwm:input"
+                      onInvalidChange={reportInvalid}
                       disabled={!cbStatus.pcb_connected || selectedChannels.size === 0}
                       className="flex-1 border border-emerald-300 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-mono font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:bg-gray-100 disabled:text-gray-400"
                       placeholder="0-100"
@@ -1188,7 +1318,7 @@ export default function Settings() {
                         const isSelected = source.key === cbPwm.curve?.selected;
                         return (
                           <div
-                            key={source.key}
+                            key={`${source.key}-${fanCurveFormKey}`}
                             className={`rounded-xl border p-2 sm:p-3 transition-colors ${
                               isSelected ? "border-emerald-400 bg-emerald-50/50" : "border-gray-200 bg-white"
                             }`}
@@ -1206,7 +1336,7 @@ export default function Settings() {
                                   {t("live_pwm_label")}
                                 </span>
                                 <span className="font-mono text-sm sm:text-base font-bold text-gray-800">
-                                  {live?.duty != null ? `${(live.duty / 10).toFixed(1)}%` : "—"}
+                                  {live?.duty != null ? `${live.duty.toFixed(1)}%` : "—"}
                                 </span>
                               </div>
                             </div>
@@ -1217,13 +1347,17 @@ export default function Settings() {
                                 value={source.min_temp}
                                 disabled={!cbStatus.active}
                                 onChange={(v) => updateSource(source.key, "min_temp", v)}
+                                fieldId={`curve:${source.key}:min_temp`}
+                                onInvalidChange={reportInvalid}
                               />
                               <MiniField
                                 label={t("idle_pwm_short")}
                                 dotClass="bg-emerald-400"
-                                value={Math.round(source.min_duty / 10)}
+                                value={source.min_duty}
                                 disabled={!cbStatus.active}
-                                onChange={(v) => updateSource(source.key, "min_duty", clampDuty(v))}
+                                onChange={(v) => updateSource(source.key, "min_duty", v)}
+                                fieldId={`curve:${source.key}:min_duty`}
+                                onInvalidChange={reportInvalid}
                               />
                               <MiniField
                                 label={t("warning_temp_short")}
@@ -1231,13 +1365,17 @@ export default function Settings() {
                                 value={source.max_temp}
                                 disabled={!cbStatus.active}
                                 onChange={(v) => updateSource(source.key, "max_temp", v)}
+                                fieldId={`curve:${source.key}:max_temp`}
+                                onInvalidChange={reportInvalid}
                               />
                               <MiniField
                                 label={t("max_pwm_short")}
                                 dotClass="bg-rose-400"
-                                value={Math.round(source.max_duty / 10)}
+                                value={source.max_duty}
                                 disabled={!cbStatus.active}
-                                onChange={(v) => updateSource(source.key, "max_duty", clampDuty(v))}
+                                onChange={(v) => updateSource(source.key, "max_duty", v)}
+                                fieldId={`curve:${source.key}:max_duty`}
+                                onInvalidChange={reportInvalid}
                               />
                             </div>
                           </div>

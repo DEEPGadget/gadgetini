@@ -7,3 +7,11 @@ __pycache__/
 
 src/display/history.json
 
+
+# local tool settings (may hold credentials / personal paths)
+.claude/
+
+# environment files
+.env
+.env.*
+!.env.example

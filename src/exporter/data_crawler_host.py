@@ -23,7 +23,7 @@ NVME_KEY_TTL_SEC = 60
 # gpu_*/npu_* keys expire so a removed chip or a stopped host shows up as an
 # absent key, which sensor_exporter skips instead of exporting stale values.
 CHIP_KEY_TTL_SEC = 60
-# PCIe switch temps feed the Pi fan curve, which runs fans at max when the key is
+# PCIe switch temps feed the gadgetini fan curve, which runs fans at max when the key is
 # absent — keep the TTL short so a stalled host/sg_ses read fails safe quickly.
 PEX_KEY_TTL_SEC = 15
 

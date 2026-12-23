@@ -6,7 +6,7 @@ Backend is chosen by ADS1256 presence (pcb_driver.detect_backend):
   legacy = ADS1256 direct (poll_coolant); pcb = control board Modbus (PCBDriver,
   liveness tracked by a per-cycle health check).
 
-Air temp/humidity and chassis come from Pi-attached sensors, so they run on both
+Air temp/humidity and chassis come from directly attached sensors, so they run on both
 backends unconditionally — they keep collecting even when the PCB is powered down.
 """
 import logging
@@ -59,7 +59,7 @@ def _load_yaml(path):
 
 def main():
     backend = pcb_driver.detect_backend()
-    log.info("backend = %s (temp/humid via Pi-side, always-on)", backend)
+    log.info("backend = %s (temp/humid via directly attached sensors, always-on)", backend)
 
     driver = None
     reloader = None
@@ -122,7 +122,7 @@ def main():
                 except Exception:
                     log.exception("poll_coolant failed")
 
-            # Pi-attached env/chassis — both backends, always (independent of PCB)
+            # directly attached env/chassis — both backends, always (independent of PCB)
             try:
                 dlc_sensors.update_env(rd)
                 dlc_sensors.update_chassis(rd)

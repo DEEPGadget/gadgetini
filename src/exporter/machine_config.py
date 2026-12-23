@@ -8,7 +8,7 @@ GPU_COUNT = _cfg.getint('PRODUCT', 'gpu_count', fallback=8)
 NPU_COUNT = _cfg.getint('PRODUCT', 'npu_count', fallback=0)
 CPU_COUNT = _cfg.getint('PRODUCT', 'cpu_count', fallback=2)
 
-# Legacy ADS1256 channel map (Gen1~2, ADS1256 direct).
+# Legacy ADS1256 channel map (ADS1256 read directly).
 # dg5R: inlet1=ad2, outlet1=ad3, outlet2=ad4, inlet2=ad5
 # dg5W: inlet1=ad4, outlet1=ad5 (older units may not have outlet1 wired;
 #       disconnected NTC is auto-detected at the sensor layer and the key is omitted)
@@ -17,7 +17,7 @@ COOLANT_CHANNELS = {
     'dg5W': {'inlet1': 4, 'outlet1': 5},
 }
 
-# PCB Modbus NTC channel map (Gen3 control board). NTC inputs are CH13~16 (IR 28~31).
+# PCB Modbus NTC channel map (control board). NTC inputs are CH13~16 (IR 28~31).
 # config.ini machine type is the source of truth; this dict is the wiring spec.
 COOLANT_CHANNELS_PCB = {
     'dg5R': {'inlet1': 13, 'outlet1': 14, 'outlet2': 15, 'inlet2': 16},

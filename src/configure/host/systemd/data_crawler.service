@@ -1,0 +1,15 @@
+[Unit]
+Description=gadgetini host collector (data_crawler_host.py, writes to gadgetini Redis over USB)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+# Root: ipmitool, sg_ses, mget_temp and the AMD HSMP device need it.
+User=root
+ExecStart=/opt/gadgetini/venv/bin/python /opt/gadgetini/data_crawler_host.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

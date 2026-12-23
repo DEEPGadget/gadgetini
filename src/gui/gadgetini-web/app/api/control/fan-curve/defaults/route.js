@@ -10,11 +10,12 @@
 // control_board picks up the change via mtime polling within the next cycle (~1s).
 import { NextResponse } from "next/server";
 import { getFanCurveDefaults } from "../../../../utils/control/getFanCurveDefaults";
+import { curveSourceToApi } from "../../../../utils/control/dutyUnits.mjs";
 import { applyCurveSources, validateSources } from "../../../../utils/control/fanCurveConfig";
 
 export async function GET() {
   const { sources, source } = await getFanCurveDefaults();
-  return NextResponse.json({ sources, defaults_source: source });
+  return NextResponse.json({ sources: sources.map(curveSourceToApi), defaults_source: source });
 }
 
 export async function POST() {
@@ -30,8 +31,8 @@ export async function POST() {
       );
     }
 
-    const applied = await applyCurveSources(sources);
-    return NextResponse.json({ ok: true, sources: applied });
+    const applied = await applyCurveSources(sources, { mode: "replace" });
+    return NextResponse.json({ ok: true, sources: applied.map(curveSourceToApi) });
   } catch (e) {
     return NextResponse.json(
       { error: e?.message || "Failed to restore standard settings" },

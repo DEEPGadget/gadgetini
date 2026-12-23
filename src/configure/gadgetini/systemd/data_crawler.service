@@ -1,0 +1,16 @@
+[Unit]
+Description=gadgetini sensor collector and fan control (src/exporter/data_crawler.py)
+Wants=redis-server.service
+After=redis-server.service
+
+[Service]
+Type=simple
+User=gadgetini
+Group=gadgetini
+SupplementaryGroups=dialout
+ExecStart=/usr/bin/python3 /home/gadgetini/gadgetini/src/exporter/data_crawler.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

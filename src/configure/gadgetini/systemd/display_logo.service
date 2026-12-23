@@ -1,0 +1,13 @@
+[Unit]
+Description=gadgetini TFT boot splash (src/display/splash_logo.py)
+Before=display_pannel.service
+
+[Service]
+Type=oneshot
+User=gadgetini
+Group=gadgetini
+ExecStart=/usr/bin/python3 /home/gadgetini/gadgetini/src/display/splash_logo.py
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

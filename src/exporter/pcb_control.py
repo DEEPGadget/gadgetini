@@ -10,14 +10,14 @@ src/exporter/pcb_defaults.yaml, which the web UI's Reset button restores from â€
 the two in step):
 
   max_temp  the limit of the most heat-sensitive part in that metric's path, cross-checked
-            against src/gui/grafana/common/threshold.md. Duty reaches max_duty (1000 = 100%)
+            against the thresholds in src/gui/grafana/README.md. Duty reaches max_duty (1000 = 100%)
             here:
               chassis 40 C  the mainboard is the most heat-sensitive part on the air path;
                             its non-operating range starts at 40 C, so duty must already be
                             at max by then.
               coolant 65 C  the PMP500 pump's allowable coolant temperature is 60~75 C.
                             65 C is the conservative end of that band and matches
-                            threshold.md Critical >65 C.
+                            src/gui/grafana/README.md thresholds, Critical >65 C.
             The SoCs in the box (AI processor 75 C, CPU 85 C, NIC 105 C junction) tolerate
             more than either of these, so they are not the binding constraint.
               pcie_switch 95 C  Broadcom PEX89000 switch board, hottest sensor of all
@@ -34,7 +34,7 @@ the two in step):
 
 Caveat on min_temp (unresolved): unlike max_temp, 27 C has no datasheet behind it. Picking it
 trades idle quiet against ramp headroom: set it too low and the source never rests on the 8%
-floor, but anchoring it at the threshold.md Normal ceiling (chassis 35 C, coolant 60 C) would
+floor, but anchoring it at the Normal ceiling of the thresholds (chassis 35 C, coolant 60 C) would
 leave the whole Normal band with no ramp at all, so the fans would still be idling as the
 metric entered Warning. It cannot be settled from the bench as things stand â€” no air or
 coolant sensor is physically attached, so every value in Redis is simulator output, not a
@@ -84,7 +84,7 @@ class _CurveSource:
         self.label = src_cfg.get('label', self.key)
         self.redis_key = src_cfg.get('redis_key', '')
         # Anchors are per-source and always come from pcb_config.yaml (see the module
-        # docstring for how they map onto threshold.md); the literals below are only a
+        # docstring for how they map onto the thresholds in src/gui/grafana/README.md); the literals below are only a
         # fallback for a malformed source entry, not the policy.
         self.min_temp = float(src_cfg.get('min_temp', 25))
         self.max_temp = float(src_cfg.get('max_temp', 60))

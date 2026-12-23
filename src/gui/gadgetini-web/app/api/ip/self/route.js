@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { exec as _exec } from "child_process";
+import { execFile as _execFile } from "child_process";
 import { promisify } from "util";
 import os from "os";
+import { buildNmcliArgs, splitNmcliLine } from "../../../utils/ip/ipv4.mjs";
 
-const exec = promisify(_exec);
+const execFile = promisify(_execFile);
 
 // Read IPv4 address and Return
 export async function GET() {
@@ -32,36 +33,46 @@ export async function GET() {
   }
 }
 
-// Get connected eth connection name
+// Get connected eth connection name (null if none). Throws if nmcli fails.
 async function getActiveConnectionName() {
   try {
-    const { stdout } = await exec(
-      "nmcli -t -f NAME,DEVICE,STATE connection show --active"
-    );
-
-    const lines = stdout.trim().split("\n");
-    for (const line of lines) {
-      const [name, device, state] = line.split(":");
-      if (device?.startsWith("eth") && state === "activated") {
-        return name;
-      }
+    const { stdout } = await execFile("/usr/bin/nmcli", [
+      "-t", "-f", "NAME,DEVICE,STATE", "connection", "show", "--active",
+    ]);
+    for (const line of stdout.split(/\r?\n/)) {
+      if (!line) continue;
+      const [name, device, state] = splitNmcliLine(line);
+      if (device?.startsWith("eth") && state === "activated") return name;
     }
     return null;
   } catch (error) {
-    console.error("[ip/self/POST]", error);
-    return NextResponse.json(
-      { error: "Failed to get activated connection name" },
-      { status: 400 }
-    );
+    console.error("[ip/self/POST] nmcli", error);
+    throw new Error(`nmcli failed: ${error?.stderr?.trim() || error?.message || "unknown error"}`);
   }
 }
 
 // Update IPv4 address from user input
 export async function POST(req) {
   try {
-    const payload = await req.json();
-    const connectionName = await getActiveConnectionName();
+    let payload;
+    try {
+      payload = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
 
+    // Validate first, using a placeholder name; the real name is filled in below.
+    const probe = buildNmcliArgs("-", payload);
+    if (probe.error) {
+      return NextResponse.json({ error: probe.error }, { status: 400 });
+    }
+
+    let connectionName;
+    try {
+      connectionName = await getActiveConnectionName();
+    } catch (e) {
+      return NextResponse.json({ error: e.message }, { status: 500 });
+    }
     if (!connectionName) {
       return NextResponse.json(
         { error: "No active eth connection found. Connect via eth0 to update IP." },
@@ -69,31 +80,12 @@ export async function POST(req) {
       );
     }
 
-    let command = ``;
-    // Change to DHCP or static
-    if (payload.mode === "dhcp") {
-      const command = `nmcli connection modify "${connectionName}" ipv4.method auto && nmcli connection up "${connectionName}"`;
-      await exec(command);
-    } else if (payload.mode === "static") {
-      const { ip, netmask, gateway, dns1, dns2 } = payload;
-      const address = `${ip}/${netmask}`;
-      const dns = dns2 ? `${dns1},${dns2}` : dns1;
-      if (!ip || !netmask || !gateway) {
-        return NextResponse.json(
-          { error: "Missing paramters ip, netmask, gateway are required" },
-          { status: 400 }
-        );
-      }
-      // USE 'nmcli' command
-      const command = `nmcli connection modify "${connectionName}" ipv4.method manual ipv4.addresses "${address}" ipv4.gateway "${gateway}" ipv4.dns "${dns}" && nmcli connection up "${connectionName}"`;
-      await exec(command);
-    }
+    const { modify, up } = buildNmcliArgs(connectionName, payload);
+    await execFile("/usr/bin/nmcli", modify);
+    await execFile("/usr/bin/nmcli", up);
     return NextResponse.json(payload);
   } catch (error) {
-    console.error("[ip/self/POST]]", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    console.error("[ip/self/POST]", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

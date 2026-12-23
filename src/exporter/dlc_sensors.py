@@ -1,12 +1,12 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
-"""Pi-attached sensors — ADS1256 (coolant, legacy only) + DHT11/HDC302x/AHT20 + MPU6050.
+"""Directly attached sensors — ADS1256 (coolant, legacy only) + DHT11/HDC302x/AHT20 + MPU6050.
 
 ADS1256 init is graceful: when absent (PCB machine) _ADC_AVAILABLE stays False instead
 of failing at import. _ADC_AVAILABLE also serves as the backend discriminator
-(True = legacy Gen1~2, False = PCB Gen3; see pcb_driver.detect_backend).
+(True = legacy ADS1256 board, False = PCB control board; see pcb_driver.detect_backend).
 
-Env (air temp/humidity) and chassis are Pi-attached, so they run on both backends and
+Env (air temp/humidity) and chassis are directly attached, so they run on both backends and
 keep working regardless of PCB/mainboard power.
 """
 import math
@@ -251,7 +251,7 @@ def poll_coolant(rd):
 
 
 def update_env(rd):
-    """air_temp, air_humit -> Redis. Both backends (Pi-attached, always-on)."""
+    """air_temp, air_humit -> Redis. Both backends (directly attached, always-on)."""
     t = get_air_temp()
     if t is not None:
         rd.set("air_temp", round(t, 1))

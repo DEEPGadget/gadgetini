@@ -1,35 +1,27 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
-import path from "path";
-import os from "os";
-
-let homeDir;
-if (os.platform() === "win32") {
-  // at windows => TODO erase at final code
-  homeDir = "C:\\Users\\yjeon\\OneDrive\\Desktop\\gadgetini\\src\\display\\";
-} else {
-  // at Linux
-  homeDir = "/home/gadgetini/gadgetini/src/display";
-}
+import {
+  DISPLAY_CONFIG_PATH,
+  readIniValue,
+  updateIni,
+  writeFileAtomic,
+  withConfigLock,
+} from "../../utils/config/iniFile.mjs";
+import { buildDisplayUpdates, restartNeeded } from "../../utils/display/displayPatch.mjs";
+import { restartServices } from "../../utils/system/services.mjs";
 
 // Read display config at 'config.ini' file and return
 export async function GET() {
   try {
-    const configPath = path.join(homeDir, "config.ini");
-
-    if (!fs.existsSync(configPath)) {
+    if (!fs.existsSync(DISPLAY_CONFIG_PATH)) {
       return NextResponse.json(
         { error: "Config file not found" },
         { status: 500 }
       );
     }
 
-    const config = await fs.promises.readFile(configPath, "utf-8");
-
-    const getConfigValue = (key) => {
-      const match = config.match(new RegExp(`^${key}\\s*=\\s*(.*)`, "m"));
-      return match ? match[1].trim() : null;
-    };
+    const config = await fs.promises.readFile(DISPLAY_CONFIG_PATH, "utf-8");
+    const getConfigValue = (key) => readIniValue(config, key);
 
     const configData = {
       orientation: getConfigValue("orientation") || "vertical",
@@ -65,52 +57,34 @@ export async function GET() {
   }
 }
 
-// Update display config at 'config.ini' file
+// Update display config at 'config.ini' file (partial payloads allowed)
 export async function POST(request) {
+  let body;
   try {
-    const displayMode = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
 
-    const updateDisplayConfig = async (displayMode) => {
-      const configPath = path.join(homeDir, "config.ini");
-      let config = await fs.promises.readFile(configPath, "utf-8");
+  const patch = buildDisplayUpdates(body);
+  if (patch.error) {
+    return NextResponse.json({ error: patch.error }, { status: 400 });
+  }
 
-      const onOff = (v) => (v ? "on" : "off");
-      config = config
-        .replace(/^orientation\s*=\s*.*/m, `orientation=${displayMode.orientation}`)
-        .replace(/^display\s*=\s*.*/m, `display=${onOff(displayMode.display)}`)
-        .replace(/^coolant\s*=\s*.*/m, `coolant=${onOff(displayMode.coolant)}`)
-        .replace(/^coolant_detail\s*=\s*.*/m, `coolant_detail=${onOff(displayMode.coolant_detail)}`)
-        .replace(/^coolant_flow\s*=\s*.*/m, `coolant_flow=${onOff(displayMode.coolant_flow)}`)
-        .replace(/^chassis\s*=\s*.*/m, `chassis=${onOff(displayMode.chassis)}`)
-        .replace(/^cpu\s*=\s*.*/m, `cpu=${onOff(displayMode.cpu)}`)
-        .replace(/^gpu\s*=\s*.*/m, `gpu=${onOff(displayMode.gpu)}`)
-        .replace(/^memory\s*=\s*.*/m, `memory=${onOff(displayMode.memory)}`)
-        .replace(/^fan_rpm\s*=\s*.*/m, `fan_rpm=${onOff(displayMode.fan_rpm)}`)
-        .replace(/^coolant_daily\s*=\s*.*/m, `coolant_daily=${onOff(displayMode.coolant_daily)}`)
-        .replace(/^gpu_daily\s*=\s*.*/m, `gpu_daily=${onOff(displayMode.gpu_daily)}`)
-        .replace(/^cpu_daily\s*=\s*.*/m, `cpu_daily=${onOff(displayMode.cpu_daily)}`)
-        .replace(/^nvme\s*=\s*.*/m, `nvme=${onOff(displayMode.nvme)}`)
-        .replace(/^psu\s*=\s*.*/m, `psu=${onOff(displayMode.psu)}`)
-        .replace(/^leak\s*=\s*.*/m, `leak=${onOff(displayMode.leak)}`)
-        .replace(/^rotation_sec\s*=\s*.*/m, `rotation_sec=${displayMode.rotationTime}`)
-        .replace(/^gpu_count\s*=\s*.*/m, `gpu_count=${displayMode.gpuCount}`)
-        .replace(/^cpu_count\s*=\s*.*/m, `cpu_count=${displayMode.cpuCount}`)
-        .replace(/^nvme_count\s*=\s*.*/m, `nvme_count=${displayMode.nvmeCount}`);
-
-      // npu_count is newer than the other keys: units deployed before NPU
-      // support have no such line, so insert it after gpu_count if missing.
-      if (Number.isInteger(displayMode.npuCount)) {
-        config = /^npu_count\s*=/m.test(config)
-          ? config.replace(/^npu_count\s*=\s*.*/m, `npu_count=${displayMode.npuCount}`)
-          : config.replace(/^(gpu_count\s*=.*)$/m, `$1\nnpu_count=${displayMode.npuCount}`);
+  let needRestart = false;
+  try {
+    await withConfigLock(async () => {
+      const oldText = await fs.promises.readFile(DISPLAY_CONFIG_PATH, "utf-8");
+      let text = oldText;
+      if (Object.keys(patch.product).length > 0) {
+        text = updateIni(text, "PRODUCT", patch.product);
       }
-
-      await fs.promises.writeFile(configPath, config, "utf-8");
-    };
-
-    await updateDisplayConfig(displayMode);
-
-    return NextResponse.json({ message: "Display config updated" });
+      if (Object.keys(patch.display).length > 0) {
+        text = updateIni(text, "DISPLAY", patch.display);
+      }
+      needRestart = restartNeeded(oldText, patch.product);
+      if (text !== oldText) await writeFileAtomic(DISPLAY_CONFIG_PATH, text);
+    });
   } catch (error) {
     console.error("[display/POST]", error);
     return NextResponse.json(
@@ -118,4 +92,19 @@ export async function POST(request) {
       { status: 500 }
     );
   }
+
+  const restarted = [];
+  if (needRestart) {
+    try {
+      await restartServices(["data_crawler", "sensor_exporter"]);
+      restarted.push("data_crawler", "sensor_exporter");
+    } catch (error) {
+      console.error("[display/POST] restart", error);
+      return NextResponse.json(
+        { error: "Saved, but failed to restart data_crawler/sensor_exporter.", saved: true },
+        { status: 500 }
+      );
+    }
+  }
+  return NextResponse.json({ message: "Display config updated", restarted });
 }

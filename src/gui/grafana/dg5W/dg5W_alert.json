@@ -321,7 +321,7 @@
               "model": {
                 "conditions": [
                   {
-                    "evaluator": { "params": [80], "type": "gt" },
+                    "evaluator": { "params": [10, 80], "type": "outside_range" },
                     "operator": { "type": "or" },
                     "query": { "params": ["A"] },
                     "reducer": { "params": [], "type": "last" },
@@ -338,7 +338,7 @@
           "execErrState": "Error",
           "for": "1m",
           "annotations": {
-            "summary": "Chassis humidity critical (>80%)",
+            "summary": "Chassis humidity critical (>80% or <10%)",
             "description": "air_humidity: {{ $values.A }}"
           },
           "labels": { "severity": "critical", "server": "dg5W", "subsystem": "environment" },

@@ -18,13 +18,6 @@ import {
 
 const STRINGS = {
   en: {
-    // === Header / Reboot ===
-    reboot: "Gadgetini Reboot",
-    rebooting: "Rebooting...",
-    reboot_confirm: "System will reboot. Proceed?",
-    reboot_sent: "Reboot command sent. The system may go down shortly.",
-    reboot_failed: "Failed to reboot",
-
     // === Sidebar ===
     settings: "Settings",
 
@@ -150,17 +143,12 @@ const STRINGS = {
 
     save: "Save",
     save_failed: "Failed to save",
+    invalid_input_refused: "Not saved: a field marked in red is empty or not a whole number in its allowed range. Fix it and save again.",
+    no_changes: "No changes to save",
     loading: "Loading...",
     service_inactive_tooltip: "PCB is not connected",
   },
   ko: {
-    // === Header / Reboot ===
-    reboot: "Gadgetini 재부팅",
-    rebooting: "재부팅 중...",
-    reboot_confirm: "시스템이 재부팅됩니다. 계속할까요?",
-    reboot_sent: "재부팅 명령이 전송되었습니다. 곧 시스템이 종료됩니다.",
-    reboot_failed: "재부팅 실패",
-
     // === Sidebar ===
     settings: "설정",
 
@@ -286,6 +274,8 @@ const STRINGS = {
 
     save: "저장",
     save_failed: "저장 실패",
+    invalid_input_refused: "저장하지 않았습니다: 빨간색으로 표시된 칸이 비어 있거나 허용 범위의 정수가 아닙니다. 고친 뒤 다시 저장하세요.",
+    no_changes: "변경된 내용이 없습니다",
     loading: "불러오는 중...",
     service_inactive_tooltip: "PCB 가 연결되지 않았습니다",
   },

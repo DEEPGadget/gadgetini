@@ -39,7 +39,7 @@ if(ibEl){
   if(ibTemp===undefined||ibTemp===null){
     ibEl.className='vl na'; ibEl.textContent='N/A';
   } else {
-    const cls=ibTemp>=115?'critical':ibTemp>=105?'warning':'normal';
+    const cls=ibTemp>115?'critical':ibTemp>105?'warning':'normal';
     ibEl.className='vl '+cls;
     ibEl.textContent=ibTemp.toFixed(1)+'\u00b0C';
   }

@@ -12,12 +12,16 @@
 //
 // PUT /api/control/pwm
 // Sets manual PWM target values: { pump: [ch1, ch2, ch3, ch4], fan: [ch5~ch12] }
+// or { channels: {"1".."12": duty} }. Duties are integer percent 0-100 (response: one-decimal %);
+// Redis keeps internal 0.1% units (0-1000).
 // Stores in Redis manual_pwm_target_* keys (applied by data_crawler._apply_manual_pwm).
 import { NextResponse } from "next/server";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import yaml from "js-yaml";
 import { getRedis } from "../../../../lib/redis";
+import { buildPwmTargets, parseDuty } from "../../../utils/control/controlInput.mjs";
+import { pwmBodyToRaw, rawToPct } from "../../../utils/control/dutyUnits.mjs";
 
 const CONFIG_PATH =
   process.env.CONTROL_BOARD_CONFIG ||
@@ -127,13 +131,13 @@ export async function GET() {
     const curveSourcesToReturn = curveSources.map((s, i) => ({
       key: s.key,
       label: s.label,
-      duty: curveSourceDuties[i],
+      duty: rawToPct(curveSourceDuties[i]),
       current_temp: s.redis_key ? curveTempValuesPresent[tempIdx++] : null,
     }));
 
     return NextResponse.json({
-      pump,
-      fan,
+      pump: pump.map(rawToPct),
+      fan: fan.map(rawToPct),
       fanRpm,
       coolantFlowLpm,
       pumpChannels: PUMP_CHANNELS,
@@ -155,63 +159,61 @@ export async function GET() {
 }
 
 export async function PUT(request) {
+  let body;
   try {
-    const body = await request.json();
-    const { pump, fan } = body;
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
+  }
 
-    if (!Array.isArray(pump) || !Array.isArray(fan)) {
-      return NextResponse.json(
-        { error: "pump and fan must be arrays" },
-        { status: 400 }
-      );
-    }
-
-    if (pump.length !== 4 || fan.length !== 8) {
-      return NextResponse.json(
-        { error: "pump must have 4 values, fan must have 8 values" },
-        { status: 400 }
-      );
-    }
-
-    // Validate ranges: 0-1000 (0-100%)
-    const validatePwm = (val) => {
-      const n = parseInt(val, 10);
-      return Number.isInteger(n) && n >= 0 && n <= 1000 ? n : null;
-    };
-
-    const pumpPwm = pump.map(validatePwm);
-    const fanPwm = fan.map(validatePwm);
-
-    if (pumpPwm.includes(null) || fanPwm.includes(null)) {
-      return NextResponse.json(
-        { error: "PWM values must be integers 0-1000" },
-        { status: 400 }
-      );
-    }
-
-    // Store manual PWM targets in Redis (will be applied by data_crawler._apply_manual_pwm)
-    // No longer write to pcb_config.yaml (config file only for static/boot values)
+  try {
     const r = getRedis();
-    const pipe = r.pipeline();
 
-    // Store as manual_pwm_target_* (physical-channel indexed, same convention as pwm_duty_*)
+    // Current targets: manual_pwm_target_*, falling back per channel to pwm_duty_*.
+    const names = [
+      ...[0, 1, 2, 3].map((i) => `pump_${i}`),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `fan_${i}`),
+    ];
+    const vals = await r.mget(
+      ...names.map((n) => `manual_pwm_target_${n}`),
+      ...names.map((n) => `pwm_duty_${n}`)
+    );
+    const cur = names.map((_, i) => parseDuty(vals[i]) ?? parseDuty(vals[i + 12]));
+    const current = { pump: cur.slice(0, 4), fan: cur.slice(4, 12) };
+
+    // Request duties are percent; convert to internal 0.1% units first.
+    const conv = pwmBodyToRaw(body);
+    if (conv.error) {
+      return NextResponse.json({ error: conv.error }, { status: 400 });
+    }
+    const result = buildPwmTargets(conv.body, current);
+    if (result.error) {
+      return NextResponse.json(
+        { error: result.error },
+        { status: result.code === "no_current" ? 409 : 400 }
+      );
+    }
+    const { pump: pumpPwm, fan: fanPwm } = result;
+
+    // Store manual PWM targets in Redis (applied by data_crawler._apply_manual_pwm)
+    // as manual_pwm_target_* (physical-channel indexed, same convention as pwm_duty_*).
+    const pipe = r.pipeline();
     for (let i = 0; i < 4; i++) {
       pipe.set(`manual_pwm_target_pump_${i}`, pumpPwm[i]);
     }
     for (let i = 0; i < 8; i++) {
       pipe.set(`manual_pwm_target_fan_${i}`, fanPwm[i]);
     }
-
     await pipe.exec();
 
-    // Get current mode to return in response
-    const currentMode = await r.get("control_mode") || "auto";
+    const currentMode = (await r.get("control_mode")) || "auto";
 
     return NextResponse.json({
       success: true,
-      pump: pumpPwm,
-      fan: fanPwm,
+      pump: pumpPwm.map(rawToPct),
+      fan: fanPwm.map(rawToPct),
       mode: currentMode,
+      applied: currentMode === "manual",
     });
   } catch (err) {
     return NextResponse.json(
