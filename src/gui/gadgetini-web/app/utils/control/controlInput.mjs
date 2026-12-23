@@ -40,7 +40,7 @@ export function buildPwmTargets(body, current) {
       }
       const duty = parseDuty(raw);
       if (duty === null) {
-        return { error: `channel ${ch}: duty must be an integer 0-1000` };
+        return { error: `channel ${ch}: duty must be an integer 0-1000 (internal units)` };
       }
       const n = Number(ch);
       if (n <= 4) pump[n - 1] = duty;
@@ -62,7 +62,7 @@ export function buildPwmTargets(body, current) {
   const p = pump.map(parseDuty);
   const f = fan.map(parseDuty);
   if (p.includes(null) || f.includes(null)) {
-    return { error: "PWM values must be integers 0-1000" };
+    return { error: "PWM values must be integers 0-1000 (internal units)" };
   }
   return { pump: p, fan: f };
 }

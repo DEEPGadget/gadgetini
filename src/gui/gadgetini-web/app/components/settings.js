@@ -92,28 +92,35 @@ function useNumericDraft(value, commit, { integer, min, max, allowEmpty }) {
   const isInvalid = (d) =>
     Boolean(integer) && d !== null && (d.bad || (d.raw === "" ? !allowEmpty : !acceptable(d.raw)));
   const invalid = isInvalid(draft);
+  const handleInput = (e) => {
+    const raw = e.target.value;
+    const bad = Boolean(e.target.validity?.badInput);
+    setDraft({ raw, bad });
+    if (integer) {
+      if (bad) return;
+      if (raw === "") {
+        if (allowEmpty) commit("");
+        return;
+      }
+      if (acceptable(raw)) commit(Number(raw));
+      return;
+    }
+    // Empty box, or a partial entry like "-" / "1e": nothing to commit yet.
+    if (raw === "") return;
+    const n = Number(raw);
+    if (Number.isFinite(n)) commit(n);
+  };
   return {
     invalid,
     props: {
       value: draft?.raw ?? (value ?? "").toString(),
-      onChange: (e) => {
-        const raw = e.target.value;
-        const bad = Boolean(e.target.validity?.badInput);
-        setDraft({ raw, bad });
-        if (integer) {
-          if (bad) return;
-          if (raw === "") {
-            if (allowEmpty) commit("");
-            return;
-          }
-          if (acceptable(raw)) commit(Number(raw));
-          return;
-        }
-        // Empty box, or a partial entry like "-" / "1e": nothing to commit yet.
-        if (raw === "") return;
-        const n = Number(raw);
-        if (Number.isFinite(n)) commit(n);
-      },
+      onChange: handleInput,
+      // onChange is skipped when the reported value does not change (e.g. "4." -> ""
+      // from a mobile IME both read as ""), so onInput re-checks badInput too.
+      onInput: handleInput,
+      // Focusing an integer field selects its text, so typing replaces a value like
+      // 8.5 instead of leaving "8." behind.
+      onFocus: integer ? (e) => e.target.select() : undefined,
       // A valid draft was already committed, so it can re-sync from the committed
       // value. An invalid one stays visible (red) until the user fixes it.
       onBlur: () => setDraft((d) => (isInvalid(d) ? d : null)),
@@ -294,8 +301,10 @@ export default function Settings() {
     });
   }, []);
   const hasInvalid = (prefix) => [...invalidFields].some((id) => id.startsWith(prefix));
+  const pwmInputInvalid = invalidFields.has("pwm:input");
   // Bumped by Reset so the curve inputs remount and drop any invalid draft.
   const [fanCurveFormKey, setFanCurveFormKey] = useState(0);
+  const [pwmInputKey, setPwmInputKey] = useState(0);
 
   useEffect(() => {
     getDisplayConfig().then(setDisplayMode);
@@ -861,9 +870,9 @@ export default function Settings() {
             <SectionHeader label={t("section_hardware_count")} colorClass="bg-gray-600" />
             <div className="bg-white p-2 sm:p-3 lg:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
               {[
-                { label: t("gpu_count"), key: "gpuCount", min: 0, max: 10 },
-                { label: t("npu_count"), key: "npuCount", min: 0, max: 10 },
-                { label: t("cpu_count"), key: "cpuCount", min: 1, max: 4 },
+                { label: t("gpu_count"), key: "gpuCount", min: 0, max: 32 },
+                { label: t("npu_count"), key: "npuCount", min: 0, max: 32 },
+                { label: t("cpu_count"), key: "cpuCount", min: 1, max: 32 },
               ].map(({ label, key, min, max }) => (
                 <div key={key} className="flex flex-col items-start gap-2 bg-gray-50 rounded-xl p-2 sm:p-3">
                   <div className="w-full">
@@ -1146,7 +1155,7 @@ export default function Settings() {
                         const chId = `pump-${i}`;
                         const isSelected = selectedChannels.has(chId);
                         const dutyPct = duty !== null ? duty : "—";
-                        const previewDuty = isSelected && inputValue !== "" ? inputValue : null;
+                        const previewDuty = isSelected && inputValue !== "" && !pwmInputInvalid ? inputValue : null;
                         return (
                           <label key={chId} className={`flex items-center gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-lg cursor-pointer transition-colors text-xs ${
                             isSelected ? "bg-emerald-100 border border-emerald-300" : "hover:bg-gray-100"
@@ -1162,6 +1171,12 @@ export default function Settings() {
                                   newSelected.delete(chId);
                                 }
                                 setSelectedChannels(newSelected);
+                                // The box is disabled with no channel selected: clear it
+                                // (and any invalid entry) so it is never stuck red.
+                                if (newSelected.size === 0) {
+                                  setInputValue("");
+                                  setPwmInputKey((k) => k + 1);
+                                }
                               }}
                               disabled={!cbStatus.pcb_connected}
                               className="w-3.5 h-3.5"
@@ -1195,7 +1210,7 @@ export default function Settings() {
                         const chId = `fan-${i}`;
                         const isSelected = selectedChannels.has(chId);
                         const dutyPct = duty !== null ? duty : "—";
-                        const previewDuty = isSelected && inputValue !== "" ? inputValue : null;
+                        const previewDuty = isSelected && inputValue !== "" && !pwmInputInvalid ? inputValue : null;
                         return (
                           <label key={chId} className={`flex items-center gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-lg cursor-pointer transition-colors text-xs ${
                             isSelected ? "bg-emerald-100 border border-emerald-300" : "hover:bg-gray-100"
@@ -1211,6 +1226,12 @@ export default function Settings() {
                                   newSelected.delete(chId);
                                 }
                                 setSelectedChannels(newSelected);
+                                // The box is disabled with no channel selected: clear it
+                                // (and any invalid entry) so it is never stuck red.
+                                if (newSelected.size === 0) {
+                                  setInputValue("");
+                                  setPwmInputKey((k) => k + 1);
+                                }
                               }}
                               disabled={!cbStatus.pcb_connected}
                               className="w-3.5 h-3.5"
@@ -1244,6 +1265,7 @@ export default function Settings() {
                   </p>
                   <div className="flex items-center gap-2 sm:gap-3">
                     <NumberInput
+                      key={pwmInputKey}
                       integer
                       allowEmpty
                       min={0}
