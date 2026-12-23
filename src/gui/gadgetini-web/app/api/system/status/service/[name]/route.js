@@ -19,7 +19,7 @@ export async function GET(_request, { params }) {
     let log = [];
     try {
       const out = await runCommand("/usr/bin/journalctl", ["-u", unit, "-n", "20", "--no-pager", "-o", "short-iso"]);
-      log = out.split(/\r?\n/).filter((l) => l.length > 0);
+      log = out.split(/\r?\n/).filter((l) => l.length > 0 && !l.startsWith("-- ")).slice(-20);
     } catch (e) {
       log = [];
     }
