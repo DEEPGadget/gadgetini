@@ -16,3 +16,9 @@ export async function restartServices(names) {
   }
   await execFileAsync('/usr/bin/systemctl', ['restart', ...names], { timeout: 60000 });
 }
+
+// Run a binary (absolute path, no shell) and return stdout. 5 s timeout by default.
+export async function runCommand(file, args, timeout = 5000) {
+  const { stdout } = await execFileAsync(file, args, { timeout, maxBuffer: 1024 * 1024 });
+  return stdout;
+}
