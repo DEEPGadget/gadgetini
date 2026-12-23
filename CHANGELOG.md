@@ -32,8 +32,9 @@ All notable changes to gadgetini are recorded here. The format follows
   formats still work.
 - Web UI: the PWM and fan curve API duty is now a percent (0-100 integer, one
   decimal in responses, `null` when unknown) instead of 0-1000. This breaks API
-  clients that send 0-1000: a value above 100 is rejected with 400, and a value
-  such as 500 that was valid before would now mean 500%. Fan curve temperatures
+  clients that send 0-1000. A value above 100 is rejected with 400. Values of
+  0-100 are accepted but now mean a different duty: 50 used to mean 5% and now
+  means 50%. Clients that send 0-1000 must be updated. Fan curve temperatures
   and duties must be JSON integers, and a fan curve source may send any subset of
   its four fields. The settings page uses percent and integer-only inputs. Stored
   values (Redis, `pcb_config.yaml`) stay 0-1000.
