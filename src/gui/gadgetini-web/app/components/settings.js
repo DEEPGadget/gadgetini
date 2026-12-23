@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   ArrowUpIcon,
   ArrowRightIcon,
@@ -69,50 +69,82 @@ function GridCard({ label, stateKey, displayMode, setDisplayMode, activeClass })
 // clearing the box and typing a fresh number just works.
 //
 // With `integer`, only whole numbers (digits only) inside min..max are committed:
-// ".", ",", "e", "+", "-" are blocked at the keyboard, non-digit pastes are refused,
-// and an out-of-range entry is not committed and gets a red outline until blur.
+// ".", ",", "e", "+", "-" are blocked at the keyboard, non-digit pastes are refused.
+// Anything else the box ends up holding (out of range, empty, or text the browser
+// cannot parse, e.g. "4." from a mobile IME) is an invalid entry: it is not committed,
+// it keeps a red outline, it stays in the box on blur (never replaced by another
+// number), and it is reported through onInvalidChange(fieldId, true) so the matching
+// Save can refuse. Note that typing "150" commits "1" and "15" on the way, so the
+// committed value is only meaningful while no field is reported invalid.
 // The committed value is shown as is (an API value like 8.5 is not rewritten).
-// With `allowEmpty`, clearing the box commits "" (the caller treats it as "no value").
+// With `allowEmpty`, an empty box is valid and commits "" (the caller treats it as
+// "no value").
 const DIGITS_RE = /^\d+$/;
 const NON_INTEGER_KEYS = new Set([".", ",", "e", "E", "+", "-"]);
 
 function useNumericDraft(value, commit, { integer, min, max, allowEmpty }) {
+  // draft: { raw, bad } while the box differs from the committed value; bad is the
+  // browser's validity.badInput (unparsable text, which a number input reports as "").
   const [draft, setDraft] = useState(null);
   const inRange = (n) =>
     (min === undefined || n >= Number(min)) && (max === undefined || n <= Number(max));
   const acceptable = (raw) => DIGITS_RE.test(raw) && inRange(Number(raw));
-  const invalid = Boolean(integer) && draft !== null && draft !== "" && !acceptable(draft);
+  const isInvalid = (d) =>
+    Boolean(integer) && d !== null && (d.bad || (d.raw === "" ? !allowEmpty : !acceptable(d.raw)));
+  const invalid = isInvalid(draft);
   return {
     invalid,
     props: {
-      value: draft ?? (value ?? "").toString(),
+      value: draft?.raw ?? (value ?? "").toString(),
       onChange: (e) => {
         const raw = e.target.value;
-        setDraft(raw);
-        // Empty box, or a partial entry like "-" / "1e": nothing to commit yet.
-        if (raw === "") {
-          if (allowEmpty) commit("");
-          return;
-        }
+        const bad = Boolean(e.target.validity?.badInput);
+        setDraft({ raw, bad });
         if (integer) {
+          if (bad) return;
+          if (raw === "") {
+            if (allowEmpty) commit("");
+            return;
+          }
           if (acceptable(raw)) commit(Number(raw));
           return;
         }
+        // Empty box, or a partial entry like "-" / "1e": nothing to commit yet.
+        if (raw === "") return;
         const n = Number(raw);
         if (Number.isFinite(n)) commit(n);
       },
-      onBlur: () => setDraft(null),
+      // A valid draft was already committed, so it can re-sync from the committed
+      // value. An invalid one stays visible (red) until the user fixes it.
+      onBlur: () => setDraft((d) => (isInvalid(d) ? d : null)),
     },
   };
 }
 
-function NumberInput({ value, onValueChange, integer, allowEmpty, min, max, style, ...rest }) {
+function NumberInput({
+  value,
+  onValueChange,
+  integer,
+  allowEmpty,
+  min,
+  max,
+  style,
+  fieldId,
+  onInvalidChange,
+  ...rest
+}) {
   const { invalid, props: draftProps } = useNumericDraft(value, onValueChange, {
     integer,
     min,
     max,
     allowEmpty,
   });
+  useEffect(() => {
+    if (!fieldId || !onInvalidChange) return undefined;
+    onInvalidChange(fieldId, invalid);
+    // Unmounting (mode switch, form reset) clears the report.
+    return () => onInvalidChange(fieldId, false);
+  }, [fieldId, onInvalidChange, invalid]);
   const integerProps = integer
     ? {
         step: 1,
@@ -140,7 +172,7 @@ function NumberInput({ value, onValueChange, integer, allowEmpty, min, max, styl
   );
 }
 
-function MiniField({ label, value, onChange, disabled, dotClass }) {
+function MiniField({ label, value, onChange, disabled, dotClass, fieldId, onInvalidChange }) {
   return (
     <label className="flex flex-col gap-0.5">
       <span className="flex items-center gap-1 text-xs text-gray-700 font-bold uppercase tracking-wider">
@@ -154,6 +186,8 @@ function MiniField({ label, value, onChange, disabled, dotClass }) {
         disabled={disabled}
         value={value}
         onValueChange={onChange}
+        fieldId={fieldId}
+        onInvalidChange={onInvalidChange}
         className="w-full border border-gray-200 rounded-md px-2 py-1 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:bg-gray-50 disabled:text-gray-700"
       />
     </label>
@@ -247,6 +281,21 @@ export default function Settings() {
   const [manualPwmSaving, setManualPwmSaving] = useState(false);
   const [selectedChannels, setSelectedChannels] = useState(new Set());
   const [inputValue, setInputValue] = useState("");
+  // Integer inputs currently holding an invalid entry, by field id. Ids are
+  // prefixed by the Save they belong to: "display:", "curve:", "pwm:".
+  const [invalidFields, setInvalidFields] = useState(() => new Set());
+  const reportInvalid = useCallback((fieldId, isInvalid) => {
+    setInvalidFields((prev) => {
+      if (prev.has(fieldId) === isInvalid) return prev;
+      const next = new Set(prev);
+      if (isInvalid) next.add(fieldId);
+      else next.delete(fieldId);
+      return next;
+    });
+  }, []);
+  const hasInvalid = (prefix) => [...invalidFields].some((id) => id.startsWith(prefix));
+  // Bumped by Reset so the curve inputs remount and drop any invalid draft.
+  const [fanCurveFormKey, setFanCurveFormKey] = useState(0);
 
   useEffect(() => {
     getDisplayConfig().then(setDisplayMode);
@@ -307,6 +356,10 @@ export default function Settings() {
   };
 
   const handleDisplayMode = async () => {
+    if (hasInvalid("display:")) {
+      alert(t("invalid_input_refused"));
+      return;
+    }
     setLoadingState({ ...loadingState, applyDisplayConfig: true });
     try {
       const response = await fetch("/api/display-config", {
@@ -402,6 +455,10 @@ export default function Settings() {
   const CURVE_FIELDS = ["min_temp", "max_temp", "min_duty", "max_duty"];
 
   const handleFanCurveSave = async () => {
+    if (hasInvalid("curve:")) {
+      alert(t("invalid_input_refused"));
+      return;
+    }
     // Send only the sources and fields the user changed since the last load/save,
     // so values the user did not touch (e.g. a stored 8.5%) are never re-sent.
     const changed = [];
@@ -413,7 +470,10 @@ export default function Settings() {
       }
       if (Object.keys(entry).length > 1) changed.push(entry);
     }
-    if (changed.length === 0) return;
+    if (changed.length === 0) {
+      alert(t("no_changes"));
+      return;
+    }
 
     setFanCurveSaving(true);
     try {
@@ -454,6 +514,7 @@ export default function Settings() {
       if (Array.isArray(d.sources) && d.sources.length > 0) {
         setFanCurve({ sources: d.sources });
         setFanCurveBaseline({ sources: d.sources });
+        setFanCurveFormKey((k) => k + 1);
       }
     } catch (err) {
       alert(`${t("reset_defaults_failed")}: ${err?.message || err}`);
@@ -493,6 +554,10 @@ export default function Settings() {
   };
 
   const handleManualPwmSave = async () => {
+    if (hasInvalid("pwm:")) {
+      alert(t("invalid_input_refused"));
+      return;
+    }
     if (selectedChannels.size === 0) {
       alert("Please select at least one channel");
       return;
@@ -778,6 +843,8 @@ export default function Settings() {
                     min={1}
                     max={300}
                     value={displayMode.rotationTime}
+                    fieldId="display:rotationTime"
+                    onInvalidChange={reportInvalid}
                     onValueChange={(v) => {
                       setDisplayMode((p) => ({ ...p, rotationTime: v }));
                     }}
@@ -811,6 +878,8 @@ export default function Settings() {
                       min={min}
                       max={max}
                       value={displayMode[key]}
+                      fieldId={`display:${key}`}
+                      onInvalidChange={reportInvalid}
                       onValueChange={(v) => {
                         setDisplayMode((p) => ({ ...p, [key]: v }));
                       }}
@@ -1181,6 +1250,8 @@ export default function Settings() {
                       max={100}
                       value={inputValue}
                       onValueChange={setInputValue}
+                      fieldId="pwm:input"
+                      onInvalidChange={reportInvalid}
                       disabled={!cbStatus.pcb_connected || selectedChannels.size === 0}
                       className="flex-1 border border-emerald-300 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-mono font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:bg-gray-100 disabled:text-gray-400"
                       placeholder="0-100"
@@ -1225,7 +1296,7 @@ export default function Settings() {
                         const isSelected = source.key === cbPwm.curve?.selected;
                         return (
                           <div
-                            key={source.key}
+                            key={`${source.key}-${fanCurveFormKey}`}
                             className={`rounded-xl border p-2 sm:p-3 transition-colors ${
                               isSelected ? "border-emerald-400 bg-emerald-50/50" : "border-gray-200 bg-white"
                             }`}
@@ -1254,6 +1325,8 @@ export default function Settings() {
                                 value={source.min_temp}
                                 disabled={!cbStatus.active}
                                 onChange={(v) => updateSource(source.key, "min_temp", v)}
+                                fieldId={`curve:${source.key}:min_temp`}
+                                onInvalidChange={reportInvalid}
                               />
                               <MiniField
                                 label={t("idle_pwm_short")}
@@ -1261,6 +1334,8 @@ export default function Settings() {
                                 value={source.min_duty}
                                 disabled={!cbStatus.active}
                                 onChange={(v) => updateSource(source.key, "min_duty", v)}
+                                fieldId={`curve:${source.key}:min_duty`}
+                                onInvalidChange={reportInvalid}
                               />
                               <MiniField
                                 label={t("warning_temp_short")}
@@ -1268,6 +1343,8 @@ export default function Settings() {
                                 value={source.max_temp}
                                 disabled={!cbStatus.active}
                                 onChange={(v) => updateSource(source.key, "max_temp", v)}
+                                fieldId={`curve:${source.key}:max_temp`}
+                                onInvalidChange={reportInvalid}
                               />
                               <MiniField
                                 label={t("max_pwm_short")}
@@ -1275,6 +1352,8 @@ export default function Settings() {
                                 value={source.max_duty}
                                 disabled={!cbStatus.active}
                                 onChange={(v) => updateSource(source.key, "max_duty", v)}
+                                fieldId={`curve:${source.key}:max_duty`}
+                                onInvalidChange={reportInvalid}
                               />
                             </div>
                           </div>
