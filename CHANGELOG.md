@@ -30,8 +30,15 @@ All notable changes to gadgetini are recorded here. The format follows
 - Web UI: display-config, PWM and fan-curve requests accept partial updates. Only
   the keys, channels or sources that are sent change. The existing GUI request
   formats still work.
+- Web UI: the PWM and fan curve API duty is now a percent (0-100 integer, one
+  decimal in responses, `null` when unknown) instead of 0-1000. This breaks API
+  clients that send 0-1000: a value above 100 is rejected with 400, and a value
+  such as 500 that was valid before would now mean 500%. Fan curve temperatures
+  and duties must be JSON integers, and a fan curve source may send any subset of
+  its four fields. The settings page uses percent and integer-only inputs. Stored
+  values (Redis, `pcb_config.yaml`) stay 0-1000.
 - Web UI: values are checked strictly. Rotation time is 1-300, device counts are
-  integers 0-32, PWM duty is an integer 0-1000, fan curve temperatures are 0-100,
+  integers 0-32, PWM duty is an integer 0-100 (percent), fan curve temperatures are 0-100,
   and the server model must be exactly `dg5W` or `dg5R`. Strings such as `"50abc"`
   or `"7.5"` and booleans are rejected with 400 for numeric fields.
 - Web UI: switching to manual mode returns 409 when the PCB is not connected
