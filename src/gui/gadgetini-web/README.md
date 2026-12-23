@@ -52,4 +52,3 @@ the fake scenarios in [`src/exporter/test/`](../../exporter/README.md#testing-wi
 | `app/utils/` | Helpers for the routes: fan curve, Grafana SMTP, display config, IP |
 | `app/i18n.js` | English and Korean strings |
 | `lib/redis.js` | Shared Redis client |
-
