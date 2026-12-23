@@ -42,6 +42,12 @@ test('parseIpJson wlan0 up with ipv4; eth0 down without addresses', () => {
   assert.deepEqual(e, { present: true, up: false, ipv4: [], ipv6: [] });
 });
 
+test('parseIpJson treats operstate UNKNOWN with LOWER_UP as up, without LOWER_UP as down', () => {
+  const mk = (flags) => JSON.stringify([{ ifname: 'usb0', flags, operstate: 'UNKNOWN', addr_info: [] }]);
+  assert.equal(parseIpJson(mk(['BROADCAST', 'UP', 'LOWER_UP']), 'usb0').up, true);
+  assert.equal(parseIpJson(mk(['BROADCAST', 'UP', 'NO-CARRIER']), 'usb0').up, false);
+});
+
 test('parseIpJson missing interface', () => {
   assert.deepEqual(parseIpJson(IP_JSON, 'nope0'), { present: false, up: false, ipv4: [], ipv6: [] });
 });

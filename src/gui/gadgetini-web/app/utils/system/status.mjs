@@ -28,7 +28,8 @@ export function parseIpJson(json, ifname) {
   const addrs = Array.isArray(ifc.addr_info) ? ifc.addr_info : [];
   return {
     present: true,
-    up: ifc.operstate === 'UP',
+    // USB gadget links often report operstate UNKNOWN while the carrier is up.
+    up: ifc.operstate === 'UP' || (ifc.operstate === 'UNKNOWN' && Array.isArray(ifc.flags) && ifc.flags.includes('LOWER_UP')),
     ipv4: addrs.filter((a) => a.family === 'inet').map((a) => a.local),
     ipv6: addrs.filter((a) => a.family === 'inet6').map((a) => a.local),
   };

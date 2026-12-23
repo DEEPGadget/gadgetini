@@ -1,5 +1,17 @@
-// GET /api/system/status?part=usb,net,pcb,host,service
-// Parts that fail report { error } for that part only; HTTP stays 200.
+// GET /api/system/status[?part=usb,net,pcb,host,service]
+//
+// Response (JSON, HTTP 200 even when a part fails):
+//   version, model  from config.ini [PRODUCT]; present only WITHOUT ?part.
+//                   If config.ini is unreadable they are null and config_error holds the message.
+//   usb             { present, up, ipv4[], ipv6[] } for usb0
+//   net             { eth0, wlan0 }, each { present, up, ipv4[], ipv6[], method }
+//                   method = nmcli ipv4.method ("auto"/"manual"), null if no active connection
+//   pcb             { comm_status, mode }  (Redis comm_status, control_mode)
+//   host            { host_stat }          (raw Redis string)
+//   services        key for part=service: { <name>: { active, sub, since } } for the 9 services
+// null always means "no data" (missing Redis value etc.), never 0.
+// A part whose command fails is { error: "<message>" } for that part only.
+// Unknown, empty or malformed ?part -> 400.
 import { NextResponse } from "next/server";
 import { promises as fs } from "node:fs";
 import { getRedis } from "../../../../lib/redis";
@@ -27,7 +39,8 @@ async function ipv4Method(dev) {
     if (!con || con === "--") return null;
     const m = (await runCommand(NMCLI, ["-g", "ipv4.method", "connection", "show", con])).trim();
     return m || null;
-  } catch {
+  } catch (e) {
+    console.warn(`[status] ipv4 method lookup failed for ${dev}:`, e?.message);
     return null;
   }
 }
@@ -87,8 +100,9 @@ async function iniInfo() {
   try {
     const text = await fs.readFile(DISPLAY_CONFIG_PATH, "utf8");
     return { version: readIniValue(text, "version"), model: readIniValue(text, "name") };
-  } catch {
-    return { version: null, model: null };
+  } catch (e) {
+    console.warn("[status] cannot read config.ini:", e?.message);
+    return { version: null, model: null, config_error: e?.message || String(e) };
   }
 }
 
@@ -97,10 +111,9 @@ export async function GET(request) {
   let parts = PARTS;
   if (raw !== null) {
     parts = raw.split(",").map((s) => s.trim());
-    const bad = parts.filter((p) => !PARTS.includes(p));
-    if (bad.length || parts.length === 0) {
+    if (parts.some((p) => !PARTS.includes(p))) {
       return NextResponse.json(
-        { error: `Unknown part: ${bad.join(",") || raw}. Valid: ${PARTS.join(",")}` },
+        { error: `part must be a comma-separated list of: ${PARTS.join(",")}` },
         { status: 400 }
       );
     }
@@ -117,7 +130,7 @@ export async function GET(request) {
   await Promise.all(tasks);
   const { ini, ...rest } = res;
   const order = ["usb", "net", "pcb", "host", "services"];
-  const body = ini ? { version: ini.version, model: ini.model } : {};
+  const body = ini ? { ...ini } : {};
   for (const k of order) if (k in rest) body[k] = rest[k];
   return NextResponse.json(body);
 }
