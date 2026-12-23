@@ -53,6 +53,3 @@ the fake scenarios in [`src/exporter/test/`](../../exporter/README.md#testing-wi
 | `app/i18n.js` | English and Korean strings |
 | `lib/redis.js` | Shared Redis client |
 
-`components/cluster.js`, `components/DisplayConfigModal.js` and the routes `/api/node` and
-`/api/nodelist` (SQLite in `database/`) belong to the multi-node view and are not used by the
-settings page.

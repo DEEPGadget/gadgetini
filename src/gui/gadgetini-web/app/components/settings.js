@@ -196,19 +196,6 @@ export default function Settings() {
   useEffect(() => {
     getDisplayConfig().then(setDisplayMode);
 
-    fetch("/api/hardware-count")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!d) return;
-        setDisplayMode((p) => ({
-          ...p,
-          ...(d.gpuCount > 0 ? { gpuCount: d.gpuCount } : {}),
-          ...(d.cpuCount > 0 ? { cpuCount: d.cpuCount } : {}),
-          ...(d.nvmeCount >= 0 ? { nvmeCount: d.nvmeCount } : {}),
-        }));
-      })
-      .catch(() => {});
-
     fetch("/api/ip/self")
       .then((r) => r.json())
       .then((d) => {

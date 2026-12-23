@@ -50,7 +50,7 @@ On the host, `src/configure/host/install.sh` installs only `redis` (MIT).
 ### Node.js packages (Web UI)
 
 Direct dependencies are `next`, `react`, `react-dom`, `@headlessui/react`,
-`@heroicons/react`, `ioredis`, `js-yaml`, `better-sqlite3`, `mysql2` and `ssh2`, all under
+`@heroicons/react`, `ioredis`, `js-yaml`, all under
 the MIT license. The packages installed with them use MIT, ISC, Apache-2.0, BSD-2/3-Clause,
 BlueOak-1.0.0, 0BSD, CC0-1.0, CC-BY-4.0 and Unlicense, with these exceptions:
 
