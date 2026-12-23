@@ -1,5 +1,5 @@
 // GET  /api/control/fan-curve  → returns current fan_curve.sources from config.yaml
-// PUT  /api/control/fan-curve  → writes new fan_curve.sources into config.yaml (atomic rename)
+// PUT  /api/control/fan-curve  → merges the given sources (partial list allowed) into config.yaml (atomic rename)
 //
 // Schema: array of sources, each with its own linear curve (min_temp, max_temp, min_duty, max_duty).
 // duty unit is 0.1% (0~1000). control_board picks up the change via mtime polling within the next cycle (~1s).
@@ -45,12 +45,12 @@ export async function PUT(req) {
   if (err) return NextResponse.json({ error: err }, { status: 400 });
 
   try {
-    await applyCurveSources(body.sources);
+    await applyCurveSources(body.sources, { allowNew: false });
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json(
       { error: e?.message || "Failed to write config.yaml" },
-      { status: 500 }
+      { status: e?.status === 400 ? 400 : 500 }
     );
   }
 }

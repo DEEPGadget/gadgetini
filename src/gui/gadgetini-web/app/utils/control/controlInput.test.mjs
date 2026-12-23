@@ -1,0 +1,101 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseDuty, buildPwmTargets, mergeCurveSources } from "./controlInput.mjs";
+
+test("parseDuty accepts ints and digit strings", () => {
+  assert.equal(parseDuty(600), 600);
+  assert.equal(parseDuty("600"), 600);
+  assert.equal(parseDuty(0), 0);
+  assert.equal(parseDuty(1000), 1000);
+});
+
+test("parseDuty rejects bad values", () => {
+  for (const v of ["50abc", "7.5", " 600", 1001, -1, true, null, undefined, 7.5, "", "-1", NaN, [600]]) {
+    assert.equal(parseDuty(v), null, String(v));
+  }
+});
+
+const cur = () => ({ pump: [1, 2, 3, 4], fan: [10, 20, 30, 40, 50, 60, 70, 80] });
+
+test("buildPwmTargets partial channel", () => {
+  const r = buildPwmTargets({ channels: { "9": 550 } }, cur());
+  assert.deepEqual(r.pump, [1, 2, 3, 4]);
+  assert.deepEqual(r.fan, [10, 20, 30, 40, 550, 60, 70, 80]);
+});
+
+test("buildPwmTargets pump channel and string duty", () => {
+  const r = buildPwmTargets({ channels: { "1": "5", "12": 9 } }, cur());
+  assert.deepEqual(r.pump, [5, 2, 3, 4]);
+  assert.equal(r.fan[7], 9);
+});
+
+test("buildPwmTargets rejects bad channels and duties", () => {
+  assert.ok(buildPwmTargets({ channels: { "13": 1 } }, cur()).error);
+  assert.ok(buildPwmTargets({ channels: { "0": 1 } }, cur()).error);
+  assert.ok(buildPwmTargets({ channels: { "01": 1 } }, cur()).error);
+  assert.ok(buildPwmTargets({ channels: { "9": "50abc" } }, cur()).error);
+  assert.ok(buildPwmTargets({ channels: {} }, cur()).error);
+  assert.ok(buildPwmTargets({ channels: [1] }, cur()).error);
+  assert.ok(buildPwmTargets({ channels: { "9": 1 }, pump: [], fan: [] }, cur()).error);
+});
+
+test("buildPwmTargets missing current for unset channel", () => {
+  const c = { pump: [1, 2, 3, null], fan: cur().fan };
+  const r = buildPwmTargets({ channels: { "9": 5 } }, c);
+  assert.equal(r.code, "no_current");
+  const ok = buildPwmTargets({ channels: { "4": 5 } }, c);
+  assert.deepEqual(ok.pump, [1, 2, 3, 5]);
+});
+
+test("buildPwmTargets full arrays pass; need no current", () => {
+  const body = { pump: [1, 2, 3, 4], fan: [1, 2, 3, 4, 5, 6, 7, 8] };
+  const r = buildPwmTargets(body, { pump: [], fan: [] });
+  assert.deepEqual(r, body);
+  assert.ok(buildPwmTargets({ pump: [1, 2, 3], fan: body.fan }, cur()).error);
+  assert.ok(buildPwmTargets({ pump: [1, 2, 3, "x"], fan: body.fan }, cur()).error);
+  assert.ok(buildPwmTargets({}, cur()).error);
+  assert.ok(buildPwmTargets(null, cur()).error);
+});
+
+const curves = () => [
+  { key: "coolant", label: "Coolant", redis_key: "c", min_temp: 25, max_temp: 50, min_duty: 80, max_duty: 900 },
+  { key: "chassis", label: "Chassis", redis_key: "h", min_temp: 25, max_temp: 50, min_duty: 80, max_duty: 900 },
+  { key: "pcie_switch", label: "PCIe", redis_key: "p", min_temp: 70, max_temp: 95, min_duty: 80, max_duty: 900 },
+];
+const inc = (key, extra = {}) => ({ key, min_temp: 27, max_temp: 60, min_duty: 80, max_duty: 1000, ...extra });
+
+test("mergeCurveSources partial keeps the others", () => {
+  const r = mergeCurveSources(curves(), [inc("coolant")], { allowNew: false });
+  assert.deepEqual(r.sources.map((s) => s.key), ["coolant", "chassis", "pcie_switch"]);
+  assert.equal(r.sources[0].max_temp, 60);
+  assert.equal(r.sources[0].label, "Coolant");
+  assert.equal(r.sources[1].max_temp, 50);
+});
+
+test("mergeCurveSources ignores incoming redis_key/label for existing", () => {
+  const r = mergeCurveSources(curves(), [inc("coolant", { redis_key: "evil", label: "x" })], { allowNew: false });
+  assert.equal(r.sources[0].redis_key, "c");
+  assert.equal(r.sources[0].label, "Coolant");
+});
+
+test("mergeCurveSources order follows current", () => {
+  const r = mergeCurveSources(curves(), [inc("pcie_switch"), inc("coolant")], { allowNew: false });
+  assert.deepEqual(r.sources.map((s) => s.key), ["coolant", "chassis", "pcie_switch"]);
+});
+
+test("mergeCurveSources duplicate key errors", () => {
+  assert.ok(mergeCurveSources(curves(), [inc("coolant"), inc("coolant")], { allowNew: false }).error);
+});
+
+test("mergeCurveSources unknown key", () => {
+  const evil = inc("evil", { redis_key: "x" });
+  assert.ok(mergeCurveSources(curves(), [evil], { allowNew: false }).error);
+  const r = mergeCurveSources(curves(), [evil], { allowNew: true });
+  assert.deepEqual(r.sources.map((s) => s.key), ["coolant", "chassis", "pcie_switch", "evil"]);
+  assert.ok(mergeCurveSources(curves(), [inc("evil")], { allowNew: true }).error);
+});
+
+test("mergeCurveSources with empty current and allowNew (old config)", () => {
+  const r = mergeCurveSources([], [inc("coolant", { redis_key: "c" })], { allowNew: true });
+  assert.equal(r.sources.length, 1);
+});

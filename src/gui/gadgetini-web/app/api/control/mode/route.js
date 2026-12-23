@@ -37,6 +37,15 @@ export async function PUT(request) {
     }
 
     const r = getRedis();
+
+    // Manual needs a live PCB: refuse otherwise (no invented duty values).
+    if (mode === "manual") {
+      const comm = await r.get("comm_status");
+      if (comm !== "ok") {
+        return NextResponse.json({ error: "PCB not connected" }, { status: 409 });
+      }
+    }
+
     const pipe = r.pipeline();
 
     // If switching to manual, capture current duty from Redis and store as targets
@@ -45,16 +54,13 @@ export async function PUT(request) {
       const fanKeys = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `pwm_duty_fan_${i}`);
       const vals = await r.mget(...pumpKeys, ...fanKeys);
 
-      // Parse values; null becomes 500/80 (safe defaults on comm down)
-      const pumpPwm = vals.slice(0, 4).map((v) => parseInt(v, 10) || 500);
-      const fanPwm = vals.slice(4, 12).map((v) => parseInt(v, 10) || 80);
-
-      // Store as manual targets (will be applied by data_crawler._apply_manual_pwm)
-      pumpPwm.forEach((duty, i) => {
-        pipe.set(`manual_pwm_target_pump_${i}`, duty);
-      });
-      fanPwm.forEach((duty, i) => {
-        pipe.set(`manual_pwm_target_fan_${i}`, duty);
+      // comm is ok, so the PCB readback should be present; a missing value
+      // keeps the previous target instead of inventing a duty.
+      vals.forEach((v, i) => {
+        const duty = /^\d+$/.test(v ?? "") ? parseInt(v, 10) : null;
+        if (duty === null) return;
+        const key = i < 4 ? `manual_pwm_target_pump_${i}` : `manual_pwm_target_fan_${i - 4}`;
+        pipe.set(key, duty);
       });
     } else if (mode === "auto") {
       // If switching to auto, touch config file so data_crawler reloads controller immediately
