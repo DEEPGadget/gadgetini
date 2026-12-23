@@ -4,6 +4,48 @@ All notable changes to gadgetini are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- Web UI: the IP route now runs `nmcli` without a shell and validates the address,
+  gateway, DNS and netmask. Before, a crafted value ran as root.
+- Web UI: the cluster ping route is removed. It built a shell command from request
+  data, which allowed root command injection.
+- Web UI: `config.ini` is written through one helper. Values with line breaks or
+  other control characters are rejected, so a request cannot add or change other
+  keys. The file is replaced atomically.
+
+### Added
+
+- Web UI: `GET /api/system/status[?part=usb,net,pcb,host,service]` reports the USB
+  link, network (eth0, wlan0), PCB state, host data and the state of the nine
+  gadgetini services.
+- Web UI: `GET /api/system/status/service/<name>` returns one service's state and
+  its last 20 journal lines.
+- Web UI: `npm test` runs the unit tests of the API helpers (`node --test`).
+
+### Changed
+
+- Web UI: display-config, PWM and fan-curve requests accept partial updates. Only
+  the keys, channels or sources that are sent change. The existing GUI request
+  formats still work.
+- Web UI: values are checked strictly. Rotation time is 1-300, device counts are
+  integers 0-32, PWM duty is an integer 0-1000, fan curve temperatures are 0-100,
+  and the server model must be exactly `dg5W` or `dg5R`. Strings such as `"50abc"`
+  or `"7.5"` and booleans are rejected with 400.
+- Web UI: switching to manual mode returns 409 when the PCB is not connected
+  (`comm_status` is not `ok`).
+- Web UI: changing the server model or the GPU / NPU / CPU count restarts
+  `data_crawler` and `sensor_exporter`. The response lists them in `restarted`.
+- Web UI: fan curve Reset still replaces the whole source list with the defaults.
+
+### Removed
+
+- Web UI: the cluster view and its API routes.
+- Web UI: the unused `better-sqlite3`, `mysql2` and `ssh2` dependencies.
+- Web UI: the `hardware-count` API call.
+
 ## [1.0.0] - 2026-12-04
 
 First stable release.

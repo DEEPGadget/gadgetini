@@ -14,14 +14,18 @@ English and Korean (`app/i18n.js`).
 | Route | Methods | Reads / writes | Effect |
 |---|---|---|---|
 | `/api/control/status` | GET | Redis `comm_status`, `control_mode` | Whether the control board answers. Control inputs are locked while it does not |
-| `/api/control/mode` | GET, PUT | Redis `control_mode`, `manual_pwm_target_*` | Switch auto / manual. Going to manual copies the current duty, so the fans do not jump |
-| `/api/control/pwm` | GET, PUT | Redis `pwm_duty_*`, `manual_pwm_target_*` | Read current duty, set manual pump and fan duty |
-| `/api/control/fan-curve` | GET, PUT | `src/exporter/pcb_config.yaml` | Edit the fan curve sources. `data_crawler` reloads the file |
-| `/api/control/fan-curve/defaults` | GET, POST | `src/exporter/pcb_defaults.yaml` → `pcb_config.yaml` | Reset the fan curve to the default values |
-| `/api/display-config` | GET, POST | `src/display/config.ini` | TFT screens on/off, rotation time, orientation, device counts |
-| `/api/server-select` | GET, POST | `src/display/config.ini` `name=` | Server model (dg5W / dg5R) |
+| `/api/control/mode` | GET, PUT | Redis `control_mode`, `manual_pwm_target_*` | Switch auto / manual. Going to manual copies the current duty, so the fans do not jump. Returns 409 for manual while the control board does not answer |
+| `/api/control/pwm` | GET, PUT | Redis `pwm_duty_*`, `manual_pwm_target_*` | Read current duty, set manual pump and fan duty. PUT takes `{pump:[4], fan:[8]}` or a partial `{channels:{"9":550}}` (channels 1-12, duty 0-1000) |
+| `/api/control/fan-curve` | GET, PUT | `src/exporter/pcb_config.yaml` | Edit the fan curve sources. PUT takes `{sources:[...]}`; only the sources sent change, and only their four values (`min_temp`, `max_temp`, `min_duty`, `max_duty`). `data_crawler` reloads the file |
+| `/api/control/fan-curve/defaults` | GET, POST | `src/exporter/pcb_defaults.yaml` → `pcb_config.yaml` | Reset the fan curve to the default values (replaces the whole source list) |
+| `/api/display-config` | GET, POST | `src/display/config.ini` | TFT screens on/off, rotation time, orientation, device counts. POST takes any subset of the keys; only those change. A model or GPU / NPU / CPU count change restarts `data_crawler` and `sensor_exporter` (`restarted` in the response) |
+| `/api/server-select` | GET, POST | `src/display/config.ini` `name=` | Server model (`dg5W` / `dg5R`). A real change restarts `data_crawler` and `sensor_exporter` (`restarted` in the response) |
 | `/api/grafana/smtp` | GET, PUT, DELETE | `/etc/grafana/grafana.ini` `[smtp]` | Email alert server. Restarts `grafana-server`; the password is never sent back |
-| `/api/ip/self` | GET, POST | `nmcli` | Show or change the IPv4 address of `eth0` (DHCP or static) |
+| `/api/ip/self` | GET, POST | `nmcli` | Show or change the IPv4 address of `eth0` (DHCP or static). Addresses and netmask (dotted or prefix length) are validated, and `nmcli` runs without a shell |
+| `/api/system/status` | GET | Redis, `nmcli`, `systemctl`, `config.ini` | USB link, network, PCB state, host data and services in one JSON. `?part=usb,net,pcb,host,service` returns only those parts |
+| `/api/system/status/service/<name>` | GET | `systemctl`, `journalctl` | State and last 20 log lines of one service (`data_crawler`, `sensor_exporter`, `display_pannel`, `gadgetini_ui`, `redis-server`, `prometheus`, `grafana-server`, `nginx`, `usb-gadget-up`). Other names return 404 |
+
+Invalid values return 400 with an `error` message. Unknown keys are ignored.
 
 Redis is reached through `lib/redis.js` (`REDIS_HOST`, `REDIS_PORT`, default `127.0.0.1:6379`).
 The meaning of every key is in [src/exporter](../../exporter/README.md#redis-keys).
@@ -38,6 +42,8 @@ npm run build
 sudo systemctl restart gadgetini_ui     # runs `npm start -- --port 3001`
 ```
 
+`npm test` runs the unit tests of the helpers in `app/utils/` (`node --test`, no server needed).
+
 For development, `npm run dev` starts a hot-reloading server. Without the hardware, fill Redis with
 the fake scenarios in [`src/exporter/test/`](../../exporter/README.md#testing-without-hardware).
 
@@ -49,6 +55,6 @@ the fake scenarios in [`src/exporter/test/`](../../exporter/README.md#testing-wi
 | `app/components/settings.js` | All settings sections |
 | `app/components/EmailAlertCard.js` | Email alert (SMTP) card |
 | `app/api/` | API routes (table above) |
-| `app/utils/` | Helpers for the routes: fan curve, Grafana SMTP, display config, IP |
+| `app/utils/` | Helpers for the routes (with `*.test.mjs` tests): config.ini, control input, fan curve, Grafana SMTP, display config, IP, system status |
 | `app/i18n.js` | English and Korean strings |
 | `lib/redis.js` | Shared Redis client |
