@@ -55,7 +55,7 @@ export function updateIni(text, section, updates) {
 
   for (const [key, value] of Object.entries(updates)) {
     const { start, end } = findSection();
-    const keyRe = new RegExp('^' + escapeRe(key) + '\\s*=');
+    const keyRe = new RegExp('^\\s*' + escapeRe(key) + '\\s*=');
     let found = -1;
     for (let i = start + 1; i < end; i++) {
       if (keyRe.test(lines[i])) { found = i; break; }
@@ -83,14 +83,19 @@ export async function writeFileAtomic(filePath, text) {
     `.${path.basename(filePath)}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`
   );
   let mode;
+  let owner;
   try {
-    mode = (await fs.promises.stat(filePath)).mode & 0o7777;
+    const st = await fs.promises.stat(filePath);
+    mode = st.mode & 0o7777;
+    owner = { uid: st.uid, gid: st.gid };
   } catch {
     mode = undefined;
   }
   try {
     await fs.promises.writeFile(tmp, text, mode !== undefined ? { mode } : undefined);
     if (mode !== undefined) await fs.promises.chmod(tmp, mode);
+    // Running as root: keep the original owner so the file stays editable by its user.
+    if (owner && process.getuid?.() === 0) await fs.promises.chown(tmp, owner.uid, owner.gid);
     await fs.promises.rename(tmp, filePath);
   } catch (err) {
     await fs.promises.rm(tmp, { force: true }).catch(() => {});

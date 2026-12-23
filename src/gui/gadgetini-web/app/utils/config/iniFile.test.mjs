@@ -80,3 +80,8 @@ test('withConfigLock serializes and survives rejection', async () => {
   await assert.rejects(withConfigLock(async () => { throw new Error('boom'); }), /boom/);
   assert.equal(await withConfigLock(async () => 42), 42);
 });
+
+test('updateIni matches an indented key line instead of appending a duplicate', () => {
+  const out = updateIni('[DISPLAY]\n  psu = on\nleak=on\n', 'DISPLAY', { psu: 'off' });
+  assert.equal(out, '[DISPLAY]\npsu=off\nleak=on\n');
+});

@@ -1,21 +1,19 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
-import path from "path";
-import os from "os";
-
-const homeDir =
-  os.platform() === "win32"
-    ? "C:\\Users\\yjeon\\OneDrive\\Desktop\\gadgetini\\src\\display\\"
-    : "/home/gadgetini/gadgetini/src/display";
-
-const CONFIG_PATH = path.join(homeDir, "config.ini");
+import {
+  DISPLAY_CONFIG_PATH,
+  readIniValue,
+  updateIni,
+  writeFileAtomic,
+  withConfigLock,
+} from "../../utils/config/iniFile.mjs";
+import { SERVER_MODELS, restartNeeded } from "../../utils/display/displayPatch.mjs";
+import { restartServices } from "../../utils/system/services.mjs";
 
 export async function GET() {
   try {
-    const config = await fs.promises.readFile(CONFIG_PATH, "utf-8");
-    const match = config.match(/^name\s*=\s*(.*)/m);
-    const server = match ? match[1].trim() : "dg5R";
-    return NextResponse.json({ server });
+    const config = await fs.promises.readFile(DISPLAY_CONFIG_PATH, "utf-8");
+    return NextResponse.json({ server: readIniValue(config, "name") });
   } catch (error) {
     console.error("[server-select/GET]", error);
     return NextResponse.json({ error: "Failed to read config" }, { status: 500 });
@@ -23,14 +21,45 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  let body;
   try {
-    const { server } = await request.json();
-    let config = await fs.promises.readFile(CONFIG_PATH, "utf-8");
-    config = config.replace(/^name\s*=\s*.*/m, `name=${server}`);
-    await fs.promises.writeFile(CONFIG_PATH, config, "utf-8");
-    return NextResponse.json({ server });
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  const server = body && typeof body === "object" ? body.server : undefined;
+  if (typeof server !== "string" || !SERVER_MODELS.includes(server)) {
+    return NextResponse.json(
+      { error: `server must be one of: ${SERVER_MODELS.join(", ")}` },
+      { status: 400 }
+    );
+  }
+
+  let needRestart = false;
+  try {
+    await withConfigLock(async () => {
+      const oldText = await fs.promises.readFile(DISPLAY_CONFIG_PATH, "utf-8");
+      const text = updateIni(oldText, "PRODUCT", { name: server });
+      needRestart = restartNeeded(oldText, { name: server });
+      if (text !== oldText) await writeFileAtomic(DISPLAY_CONFIG_PATH, text);
+    });
   } catch (error) {
     console.error("[server-select/POST]", error);
     return NextResponse.json({ error: "Failed to update config" }, { status: 500 });
   }
+
+  const restarted = [];
+  if (needRestart) {
+    try {
+      await restartServices(["data_crawler", "sensor_exporter"]);
+      restarted.push("data_crawler", "sensor_exporter");
+    } catch (error) {
+      console.error("[server-select/POST] restart", error);
+      return NextResponse.json(
+        { error: "Saved, but failed to restart data_crawler/sensor_exporter.", saved: true },
+        { status: 500 }
+      );
+    }
+  }
+  return NextResponse.json({ server, restarted });
 }
