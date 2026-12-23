@@ -3,7 +3,7 @@
 // POST /api/control/fan-curve/defaults (restore standard settings).
 import { promises as fs } from "node:fs";
 import yaml from "js-yaml";
-import { mergeCurveSources } from "./controlInput.mjs";
+import { mergeCurveSources, replaceCurveSources } from "./controlInput.mjs";
 import { writeFileAtomic } from "../config/iniFile.mjs";
 
 export const CONFIG_PATH =
@@ -42,14 +42,18 @@ export function validateSources(sources) {
 
 // Merges the four tunable fields of each incoming source into the config's
 // existing sources (key/label/redis_key stay config-owned) and writes the file.
-// Sources not mentioned in `incoming` are kept. With { allowNew: true } (the Reset
-// path) a full definition (with redis_key) may add a source the config lacks,
-// e.g. pcie_switch on an older pcb_config.yaml; operator edits use allowNew: false.
+// mode "merge" (operator PUT, default): sources not mentioned in `incoming` are
+// kept; unknown keys are rejected unless allowNew with a full definition.
+// mode "replace" (Reset to defaults): the result is exactly `incoming` in its
+// order (config-owned fields kept for keys already present; extras dropped).
 // Invalid input throws an Error with status 400. Returns the sources as written.
-export async function applyCurveSources(incoming, { allowNew = false } = {}) {
+export async function applyCurveSources(incoming, { allowNew = false, mode = "merge" } = {}) {
   const doc = await loadConfig();
   const current = Array.isArray(doc.fan_curve?.sources) ? doc.fan_curve.sources : [];
-  const merged = mergeCurveSources(current, incoming, { allowNew });
+  const merged =
+    mode === "replace"
+      ? replaceCurveSources(current, incoming)
+      : mergeCurveSources(current, incoming, { allowNew });
   if (merged.error) {
     const e = new Error(merged.error);
     e.status = 400;

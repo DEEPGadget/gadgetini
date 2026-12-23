@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseDuty, buildPwmTargets, mergeCurveSources } from "./controlInput.mjs";
+import { parseDuty, buildPwmTargets, mergeCurveSources, replaceCurveSources } from "./controlInput.mjs";
 
 test("parseDuty accepts ints and digit strings", () => {
   assert.equal(parseDuty(600), 600);
@@ -98,4 +98,37 @@ test("mergeCurveSources unknown key", () => {
 test("mergeCurveSources with empty current and allowNew (old config)", () => {
   const r = mergeCurveSources([], [inc("coolant", { redis_key: "c" })], { allowNew: true });
   assert.equal(r.sources.length, 1);
+});
+
+test("mergeCurveSources rejects non-object / keyless items", () => {
+  for (const bad of [null, 5, "x", [], {}, { key: 3 }]) {
+    assert.ok(mergeCurveSources(curves(), [bad], { allowNew: false }).error, JSON.stringify(bad));
+  }
+});
+
+test("replaceCurveSources yields exactly the defaults keys in defaults order", () => {
+  const current = [
+    { ...curves()[2], label: "MyPCIe", max_temp: 90 },
+    { key: "extra", label: "Extra", redis_key: "e", min_temp: 1, max_temp: 2, min_duty: 1, max_duty: 2 },
+    { ...curves()[0], label: "MyCoolant" },
+  ];
+  const defaults = [
+    inc("coolant", { label: "Dflt", redis_key: "dc" }),
+    inc("chassis", { label: "DfltCh", redis_key: "dh" }),
+    inc("pcie_switch", { label: "DfltP", redis_key: "dp" }),
+  ];
+  const r = replaceCurveSources(current, defaults);
+  assert.deepEqual(r.sources.map((s) => s.key), ["coolant", "chassis", "pcie_switch"]);
+  assert.equal(r.sources[0].label, "MyCoolant");
+  assert.equal(r.sources[0].redis_key, "c");
+  assert.equal(r.sources[0].max_temp, 60);
+  assert.equal(r.sources[1].label, "DfltCh");
+  assert.equal(r.sources[2].label, "MyPCIe");
+  assert.equal(r.sources[2].max_temp, 60);
+});
+
+test("replaceCurveSources errors", () => {
+  assert.ok(replaceCurveSources(curves(), [inc("coolant"), inc("coolant")]).error);
+  assert.ok(replaceCurveSources(curves(), [inc("nope")]).error);
+  assert.ok(replaceCurveSources(curves(), [null]).error);
 });

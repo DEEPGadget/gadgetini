@@ -30,7 +30,7 @@ export async function POST() {
       );
     }
 
-    const applied = await applyCurveSources(sources, { allowNew: true });
+    const applied = await applyCurveSources(sources, { mode: "replace" });
     return NextResponse.json({ ok: true, sources: applied });
   } catch (e) {
     return NextResponse.json(

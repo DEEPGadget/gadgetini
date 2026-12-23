@@ -74,6 +74,9 @@ export function mergeCurveSources(current, incoming, { allowNew = false } = {}) 
   if (!Array.isArray(incoming)) return { error: "sources must be an array" };
   const seen = new Set();
   for (const s of incoming) {
+    if (!isPlainObject(s) || typeof s.key !== "string") {
+      return { error: "each source must be an object with a string key" };
+    }
     if (seen.has(s.key)) return { error: `duplicate source key: ${s.key}` };
     seen.add(s.key);
   }
@@ -94,6 +97,35 @@ export function mergeCurveSources(current, incoming, { allowNew = false } = {}) 
       return { error: `unknown source key: ${inc.key}` };
     }
     sources.push({ ...inc });
+  }
+  return { sources };
+}
+
+// Reset path: the result is exactly `incoming` (the defaults) in its order.
+// A key already in `current` keeps its config-owned fields and takes the four
+// tunables from incoming; a new key takes the incoming entry (needs redis_key).
+// Sources in `current` that are not in `incoming` are dropped.
+export function replaceCurveSources(current, incoming) {
+  if (!Array.isArray(incoming)) return { error: "sources must be an array" };
+  const byKey = new Map(current.map((s) => [s.key, s]));
+  const seen = new Set();
+  const sources = [];
+  for (const inc of incoming) {
+    if (!isPlainObject(inc) || typeof inc.key !== "string") {
+      return { error: "each source must be an object with a string key" };
+    }
+    if (seen.has(inc.key)) return { error: `duplicate source key: ${inc.key}` };
+    seen.add(inc.key);
+    const existing = byKey.get(inc.key);
+    if (existing) {
+      const merged = { ...existing };
+      for (const k of TUNABLES) merged[k] = inc[k];
+      sources.push(merged);
+    } else if (typeof inc.redis_key === "string") {
+      sources.push({ ...inc });
+    } else {
+      return { error: `unknown source key: ${inc.key}` };
+    }
   }
   return { sources };
 }
