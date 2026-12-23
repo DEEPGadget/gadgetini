@@ -4,7 +4,7 @@
 import { promises as fs } from "node:fs";
 import yaml from "js-yaml";
 import { mergeCurveSources, replaceCurveSources } from "./controlInput.mjs";
-import { writeFileAtomic } from "../config/iniFile.mjs";
+import { withYamlLock, writeFileAtomic } from "../config/iniFile.mjs";
 
 export const CONFIG_PATH =
   process.env.CONTROL_BOARD_CONFIG ||
@@ -47,7 +47,12 @@ export function validateSources(sources) {
 // mode "replace" (Reset to defaults): the result is exactly `incoming` in its
 // order (config-owned fields kept for keys already present; extras dropped).
 // Invalid input throws an Error with status 400. Returns the sources as written.
-export async function applyCurveSources(incoming, { allowNew = false, mode = "merge" } = {}) {
+export function applyCurveSources(incoming, opts = {}) {
+  // Serialize the whole read-modify-write so concurrent calls cannot lose updates.
+  return withYamlLock(() => applyCurveSourcesUnlocked(incoming, opts));
+}
+
+async function applyCurveSourcesUnlocked(incoming, { allowNew = false, mode = "merge" } = {}) {
   const doc = await loadConfig();
   const current = Array.isArray(doc.fan_curve?.sources) ? doc.fan_curve.sources : [];
   const merged =

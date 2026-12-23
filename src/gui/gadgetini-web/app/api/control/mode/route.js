@@ -26,7 +26,15 @@ export async function GET() {
 
 export async function PUT(request) {
   try {
-    const body = await request.json();
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "body must be a JSON object" }, { status: 400 });
+    }
     const { mode } = body;
 
     if (mode !== "auto" && mode !== "manual") {

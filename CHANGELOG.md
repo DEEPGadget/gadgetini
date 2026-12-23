@@ -33,7 +33,7 @@ All notable changes to gadgetini are recorded here. The format follows
 - Web UI: values are checked strictly. Rotation time is 1-300, device counts are
   integers 0-32, PWM duty is an integer 0-1000, fan curve temperatures are 0-100,
   and the server model must be exactly `dg5W` or `dg5R`. Strings such as `"50abc"`
-  or `"7.5"` and booleans are rejected with 400.
+  or `"7.5"` and booleans are rejected with 400 for numeric fields.
 - Web UI: switching to manual mode returns 409 when the PCB is not connected
   (`comm_status` is not `ok`).
 - Web UI: changing the server model or the GPU / NPU / CPU count restarts

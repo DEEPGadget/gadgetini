@@ -103,11 +103,21 @@ export async function writeFileAtomic(filePath, text) {
   }
 }
 
-let chain = Promise.resolve();
+// Lock state lives on globalThis so every route bundle shares one chain per name.
+function runLocked(name, fn) {
+  const locks = (globalThis.__gadgetiniLocks ??= {});
+  const lock = (locks[name] ??= { chain: Promise.resolve() });
+  const run = lock.chain.then(() => fn());
+  lock.chain = run.then(() => undefined, () => undefined);
+  return run;
+}
 
 // Run fn after all earlier callers finish. A rejection reaches the caller only.
 export function withConfigLock(fn) {
-  const run = chain.then(() => fn());
-  chain = run.then(() => undefined, () => undefined);
-  return run;
+  return runLocked('config-ini', fn);
+}
+
+// Same, for read-modify-write of pcb_config.yaml.
+export function withYamlLock(fn) {
+  return runLocked('pcb-yaml', fn);
 }

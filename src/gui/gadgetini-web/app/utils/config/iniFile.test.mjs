@@ -8,6 +8,7 @@ import {
   updateIni,
   writeFileAtomic,
   withConfigLock,
+  withYamlLock,
 } from './iniFile.mjs';
 
 test('updateIni replaces an existing key and leaves other lines', () => {
@@ -84,4 +85,22 @@ test('withConfigLock serializes and survives rejection', async () => {
 test('updateIni matches an indented key line instead of appending a duplicate', () => {
   const out = updateIni('[DISPLAY]\n  psu = on\nleak=on\n', 'DISPLAY', { psu: 'off' });
   assert.equal(out, '[DISPLAY]\npsu=off\nleak=on\n');
+});
+
+test('withYamlLock serializes read-modify-write and is independent of the ini lock', async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let value = 0;
+  const rmw = (add) => withYamlLock(async () => {
+    const v = value;
+    await sleep(20);
+    value = v + add;
+  });
+  await Promise.all([rmw(1), rmw(10), rmw(100)]);
+  assert.equal(value, 111);
+  // a held yaml lock must not block the ini lock
+  let release;
+  const held = withYamlLock(() => new Promise((r) => { release = r; }));
+  await withConfigLock(async () => {});
+  release();
+  await held;
 });

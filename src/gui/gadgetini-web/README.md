@@ -15,7 +15,7 @@ English and Korean (`app/i18n.js`).
 |---|---|---|---|
 | `/api/control/status` | GET | Redis `comm_status`, `control_mode` | Whether the control board answers. Control inputs are locked while it does not |
 | `/api/control/mode` | GET, PUT | Redis `control_mode`, `manual_pwm_target_*` | Switch auto / manual. Going to manual copies the current duty, so the fans do not jump. Returns 409 for manual while the control board does not answer |
-| `/api/control/pwm` | GET, PUT | Redis `pwm_duty_*`, `manual_pwm_target_*` | Read current duty, set manual pump and fan duty. PUT takes `{pump:[4], fan:[8]}` or a partial `{channels:{"9":550}}` (channels 1-12, duty 0-1000) |
+| `/api/control/pwm` | GET, PUT | Redis `pwm_duty_*`, `manual_pwm_target_*` | Read current duty, set manual pump and fan duty. PUT takes `{pump:[4], fan:[8]}` or a partial `{channels:{"9":550}}` (channels 1-12, duty 0-1000; a partial `channels` request returns 409 when another channel's current duty is unknown) |
 | `/api/control/fan-curve` | GET, PUT | `src/exporter/pcb_config.yaml` | Edit the fan curve sources. PUT takes `{sources:[...]}`; only the sources sent change, and only their four values (`min_temp`, `max_temp`, `min_duty`, `max_duty`). `data_crawler` reloads the file |
 | `/api/control/fan-curve/defaults` | GET, POST | `src/exporter/pcb_defaults.yaml` → `pcb_config.yaml` | Reset the fan curve to the default values (replaces the whole source list) |
 | `/api/display-config` | GET, POST | `src/display/config.ini` | TFT screens on/off, rotation time, orientation, device counts. POST takes any subset of the keys; only those change. A model or GPU / NPU / CPU count change restarts `data_crawler` and `sensor_exporter` (`restarted` in the response) |
@@ -25,7 +25,7 @@ English and Korean (`app/i18n.js`).
 | `/api/system/status` | GET | Redis, `nmcli`, `systemctl`, `config.ini` | USB link, network, PCB state, host data and services in one JSON. `?part=usb,net,pcb,host,service` returns only those parts |
 | `/api/system/status/service/<name>` | GET | `systemctl`, `journalctl` | State and last 20 log lines of one service (`data_crawler`, `sensor_exporter`, `display_pannel`, `gadgetini_ui`, `redis-server`, `prometheus`, `grafana-server`, `nginx`, `usb-gadget-up`). Other names return 404 |
 
-Invalid values return 400 with an `error` message. Unknown keys are ignored.
+Invalid values return 400 with an `error` message. Unknown top-level keys are ignored; unknown fan curve sources or PWM channels return 400.
 
 Redis is reached through `lib/redis.js` (`REDIS_HOST`, `REDIS_PORT`, default `127.0.0.1:6379`).
 The meaning of every key is in [src/exporter](../../exporter/README.md#redis-keys).

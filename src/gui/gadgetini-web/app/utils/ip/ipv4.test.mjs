@@ -31,20 +31,20 @@ const good = { mode: 'static', ip: '192.168.1.50', netmask: '255.255.255.0', gat
 test('buildNmcliArgs static', () => {
   const conn = 'Wired connection 1';
   const r = buildNmcliArgs(conn, good);
-  assert.deepEqual(r.modify, ['connection', 'modify', conn, 'ipv4.method', 'manual',
+  assert.deepEqual(r.modify, ['connection', 'modify', 'id', conn, 'ipv4.method', 'manual',
     'ipv4.addresses', '192.168.1.50/24', 'ipv4.gateway', '192.168.1.1', 'ipv4.dns', '8.8.8.8']);
-  assert.deepEqual(r.up, ['connection', 'up', conn]);
+  assert.deepEqual(r.up, ['connection', 'up', 'id', conn]);
   const r2 = buildNmcliArgs(conn, { ...good, dns2: '1.1.1.1' });
   assert.equal(r2.modify.at(-1), '8.8.8.8,1.1.1.1');
   const r3 = buildNmcliArgs(conn, { ...good, dns1: '', dns2: '' });
-  assert.ok(!r3.modify.includes('ipv4.dns') || r3.modify.at(-1) === '');
+  assert.deepEqual(r3.modify.slice(-2), ['ipv4.dns', '']);
   assert.equal(buildNmcliArgs(conn, { ...good, netmask: 24 }).modify.includes('192.168.1.50/24'), true);
 });
 
 test('buildNmcliArgs dhcp', () => {
   const r = buildNmcliArgs('c', { mode: 'dhcp', ip: '', netmask: '', gateway: '', dns1: '', dns2: '' });
-  assert.deepEqual(r.modify, ['connection', 'modify', 'c', 'ipv4.method', 'auto']);
-  assert.deepEqual(r.up, ['connection', 'up', 'c']);
+  assert.deepEqual(r.modify, ['connection', 'modify', 'id', 'c', 'ipv4.method', 'auto']);
+  assert.deepEqual(r.up, ['connection', 'up', 'id', 'c']);
 });
 
 test('buildNmcliArgs errors', () => {

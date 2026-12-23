@@ -32,9 +32,9 @@ export function buildNmcliArgs(conn, payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     return { error: 'Invalid request body' };
   }
-  const up = ['connection', 'up', conn];
+  const up = ['connection', 'up', 'id', conn];
   if (payload.mode === 'dhcp') {
-    return { modify: ['connection', 'modify', conn, 'ipv4.method', 'auto'], up };
+    return { modify: ['connection', 'modify', 'id', conn, 'ipv4.method', 'auto'], up };
   }
   if (payload.mode !== 'static') return { error: 'mode must be "dhcp" or "static"' };
 
@@ -57,9 +57,10 @@ export function buildNmcliArgs(conn, payload) {
   const dns = [dns1, dns2].filter(Boolean);
   if (!dns.every(isIPv4)) return { error: 'Invalid dns address' };
 
-  const modify = ['connection', 'modify', conn, 'ipv4.method', 'manual',
+  const modify = ['connection', 'modify', 'id', conn, 'ipv4.method', 'manual',
     'ipv4.addresses', `${ip}/${prefix}`, 'ipv4.gateway', gateway];
-  if (dns.length) modify.push('ipv4.dns', dns.join(','));
+  // Always set dns; an empty string clears it (matches the previous GUI behaviour).
+  modify.push('ipv4.dns', dns.join(','));
   return { modify, up };
 }
 

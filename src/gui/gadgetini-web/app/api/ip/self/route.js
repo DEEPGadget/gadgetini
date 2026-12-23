@@ -33,10 +33,10 @@ export async function GET() {
   }
 }
 
-// Get connected eth connection name (null if none or nmcli fails)
+// Get connected eth connection name (null if none). Throws if nmcli fails.
 async function getActiveConnectionName() {
   try {
-    const { stdout } = await execFile("nmcli", [
+    const { stdout } = await execFile("/usr/bin/nmcli", [
       "-t", "-f", "NAME,DEVICE,STATE", "connection", "show", "--active",
     ]);
     for (const line of stdout.split(/\r?\n/)) {
@@ -47,7 +47,7 @@ async function getActiveConnectionName() {
     return null;
   } catch (error) {
     console.error("[ip/self/POST] nmcli", error);
-    return null;
+    throw new Error(`nmcli failed: ${error?.stderr?.trim() || error?.message || "unknown error"}`);
   }
 }
 
@@ -67,7 +67,12 @@ export async function POST(req) {
       return NextResponse.json({ error: probe.error }, { status: 400 });
     }
 
-    const connectionName = await getActiveConnectionName();
+    let connectionName;
+    try {
+      connectionName = await getActiveConnectionName();
+    } catch (e) {
+      return NextResponse.json({ error: e.message }, { status: 500 });
+    }
     if (!connectionName) {
       return NextResponse.json(
         { error: "No active eth connection found. Connect via eth0 to update IP." },
@@ -76,8 +81,8 @@ export async function POST(req) {
     }
 
     const { modify, up } = buildNmcliArgs(connectionName, payload);
-    await execFile("nmcli", modify);
-    await execFile("nmcli", up);
+    await execFile("/usr/bin/nmcli", modify);
+    await execFile("/usr/bin/nmcli", up);
     return NextResponse.json(payload);
   } catch (error) {
     console.error("[ip/self/POST]", error);
